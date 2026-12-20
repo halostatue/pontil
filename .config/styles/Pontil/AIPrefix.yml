@@ -1,0 +1,7 @@
+extends: existence
+message: "'%s' marks agent-written text that has not been reviewed. Review it, then remove the prefix."
+level: error
+nonword: true
+scope: [text, heading]
+tokens:
+  - '\bAI: '

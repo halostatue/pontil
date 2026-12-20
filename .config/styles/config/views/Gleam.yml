@@ -1,0 +1,5 @@
+engine: tree-sitter
+scopes:
+  - name: comment
+    expr: (line_comment)+ @comment
+    type: md

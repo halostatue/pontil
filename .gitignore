@@ -1,6 +1,7 @@
 *.beam
 *.ez
 build/
+/.config/styles/config/grammars
 erl_crash.dump
 **/test/_temp/
 !**/test/_temp/.keep
