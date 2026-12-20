@@ -73,8 +73,8 @@ jobs:
       - name: Build with warnings as errors
         run: mise run //:build:strict
 
-      # - name: Format check
-      #   run: mise run //:format:check
+      - name: Format check
+        run: mise run //:format:check
 
       - name: Lint
         run: mise run //:lint

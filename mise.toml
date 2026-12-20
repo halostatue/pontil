@@ -25,6 +25,7 @@ gleam = "1.19"
 node = "24"
 nu = "0.117.0"
 rebar = "3.28"
+rumdl = "0.4"
 vale = "3.33"
 
 # Package task templates. Single-target packages use the target from their
