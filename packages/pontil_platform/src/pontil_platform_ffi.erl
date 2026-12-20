@@ -4,10 +4,23 @@
 %% licensed under Apache-2.0.
 
 -module(pontil_platform_ffi).
--export([runtime/0, os/0, arch/0, runtime_version/0]).
+-export([runtime/0, os/0, arch/0, runtime_version/0, cpu_count/0]).
 
 runtime() ->
     erlang.
+
+%% Returns none when neither count is known.
+cpu_count() ->
+    case erlang:system_info(logical_processors_available) of
+        Available when is_integer(Available) ->
+            {some, Available};
+
+        unknown ->
+            case erlang:system_info(logical_processors) of
+                Count when is_integer(Count) -> {some, Count};
+                unknown -> none
+            end
+    end.
 
 runtime_version() ->
     list_to_binary(erlang:system_info(otp_release)).

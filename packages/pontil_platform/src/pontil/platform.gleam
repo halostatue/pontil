@@ -6,6 +6,7 @@
 /// Portions of the runtime FFI are adapted from
 /// https://github.com/DitherWither/platform, licensed under Apache-2.0.
 import gleam/list
+import gleam/option.{type Option}
 import gleam/result
 import gleam/string
 import shellout
@@ -65,7 +66,11 @@ pub type PlatformInfo {
     runtime_version: String,
     /// The operating system.
     os: Os,
+    /// The reported architecture.
     arch: Arch,
+    /// The number of CPUs available for concurrency. This will be None if it
+    /// cannot be determined.
+    cpu_count: Option(Int),
   )
 }
 
@@ -99,6 +104,20 @@ pub fn arch() -> Arch
 @external(erlang, "pontil_platform_ffi", "runtime_version")
 @external(javascript, "../pontil_platform_ffi.mjs", "runtimeVersion")
 pub fn runtime_version() -> String
+
+/// Returns the number of logical CPUs available to the current process, or
+/// `None` if the runtime cannot report it.
+///
+/// - Erlang: `erlang:system_info(logical_processors_available)`, falling back
+///   to `logical_processors` where availability cannot be detected (as on
+///   macOS).
+///
+/// - Node, Bun, Deno and browsers: `navigator.hardwareConcurrency`. Node has
+///   provided `navigator` since 21.0.0; on Node it is
+///   `os.availableParallelism()`.
+@external(erlang, "pontil_platform_ffi", "cpu_count")
+@external(javascript, "../pontil_platform_ffi.mjs", "cpuCount")
+pub fn cpu_count() -> Option(Int)
 
 /// Returns `True` if the host OS is Windows.
 pub fn is_windows() -> Bool {
@@ -179,6 +198,7 @@ pub fn details() -> PlatformInfo {
     arch: arch(),
     name: name,
     version: version,
+    cpu_count: cpu_count(),
   )
 }
 

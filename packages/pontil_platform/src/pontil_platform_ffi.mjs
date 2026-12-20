@@ -12,6 +12,9 @@ import {
   Arch$OtherArch,
   Arch$PPC,
   Arch$PPC64,
+  Arch$RiscV64,
+  Arch$S390,
+  Arch$S390X,
   Arch$X64,
   Arch$X86,
   Os$Aix,
@@ -32,6 +35,10 @@ import {
   Runtime$Node,
   Runtime$OtherRuntime,
 } from "./pontil/platform.mjs";
+
+import {
+  Option$Some, Option$None
+} from "../gleam_stdlib/gleam/option.mjs";
 
 export function runtime() {
   if (globalThis.Deno) {
@@ -151,4 +158,16 @@ export function runtimeVersion() {
   }
 
   return "unknown";
+}
+
+// `navigator.hardwareConcurrency` exists in Node (21.0.0 and later), Bun, Deno and
+// browsers.
+export function cpuCount() {
+  const count = globalThis.navigator?.hardwareConcurrency;
+
+  if (Number.isInteger(count) && count > 0) {
+    return Option$Some(count)
+  }
+
+  return Option$None()
 }
