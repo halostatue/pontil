@@ -1,14 +1,15 @@
 name = "pontil_platform"
-version = "1.0.1"
+version = "2.0.0"
 description = "Cross-runtime platform detection for Gleam"
 licences = ["Apache-2.0"]
 gleam = ">= 1.14.0"
+internal_modules = ["pontil/platform/internal", "pontil/platform/internal/*"]
 
 [repository]
 type = "github"
 user = "halostatue"
 repo = "pontil"
-path = "pontil_platform"
+path = "packages/pontil_platform"
 tag_prefix = "pontil_platform-"
 
 [[documentation.pages]]

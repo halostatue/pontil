@@ -1,3 +1,4 @@
+import gleam/option.{Some}
 import gleeunit
 import pontil/platform
 
@@ -42,4 +43,9 @@ pub fn details_fields_are_consistent_test() {
   assert info.os == platform.os()
   assert info.arch == platform.arch()
   assert info.runtime_version == platform.runtime_version()
+}
+
+pub fn cpu_count_is_positive_test() {
+  let assert Some(count) = platform.cpu_count()
+  assert count > 0
 }
