@@ -17,6 +17,8 @@ locked = true
 lockfile = true
 
 [tools]
+7zip = "26"
+bun = "1"
 deno = "2"
 erlang = "29"
 gleam = "1.19"
@@ -44,11 +46,11 @@ run = "gleam build"
 description = "Build with both targets"
 run = ["gleam build --target erlang", "gleam build --target javascript"]
 
-[task_templates."gleam:build:warning"]
+[task_templates."gleam:build:strict"]
 description = "Build with warnings as errors"
 run = "gleam build --warnings-as-errors"
 
-[task_templates."gleam:build:warning:dual"]
+[task_templates."gleam:build:strict:dual"]
 description = "Build with warnings as errors on both targets"
 run = [
   "gleam build --target erlang --warnings-as-errors",
@@ -64,7 +66,7 @@ description = "Report line coverage on Node (requires javascript.source_maps)"
 usage = 'flag "--details" help="Show uncovered lines" default=#false'
 run = [
   "gleam build --target javascript",
-  "mise run --skip-tools //:cover:javascript:run {{ config_root }}{% if usage.details %} --details{% endif %}",
+  "node ${MISE_MONOREPO_ROOT}/.config/cover/coverage.mjs {{ config_root }}{% if usage.details %} --details{% endif %}",
 ]
 
 [task_templates."gleam:cover:erlang"]
@@ -72,7 +74,7 @@ description = "Report line coverage on Erlang"
 usage = 'flag "--details" help="Show uncovered lines" default=#false'
 run = [
   "gleam build --target erlang",
-  "mise run --skip-tools //:cover:erlang:run {{ config_root }}{% if usage.details %} --details{% endif %}",
+  "escript ${MISE_MONOREPO_ROOT}/.config/cover/coverage.escript {{ config_root }}{% if usage.details %} --details{% endif %}",
 ]
 
 [task_templates."gleam:docs"]
@@ -111,9 +113,9 @@ depends = ["//packages/...:test"]
 description = "Build all packages"
 depends = ["//packages/...:build"]
 
-[tasks."build:warning"]
+[tasks."build:strict"]
 description = "Build all packages with warnings as errors"
-depends = ["//packages/...:build:warning"]
+depends = ["//packages/...:build:strict"]
 
 [tasks.lint]
 description = "Lint check all packages"
@@ -133,14 +135,6 @@ run = "mise run --skip-tools //packages/...:cover:javascript{% if usage.details 
 description = "Report Erlang line coverage for packages that define a `cover:erlang` task"
 usage = 'flag "--details" help="Show uncovered lines" default=#false'
 run = "mise run --skip-tools //packages/...:cover:erlang{% if usage.details %} --details{% endif %}"
-
-[tasks."cover:erlang:run"]
-description = "Report line coverage on Erlang"
-usage = '''
-arg "<dir>" help="Package directory"
-flag "--details" help="Show uncovered lines" default=#false
-'''
-run = "escript {{ config_root }}/.config/mise/tasks/cover/erlang/run.escript"
 
 [tasks.clean]
 description = "Clean packages"

@@ -1,7 +1,7 @@
 # Best Practices for GitHub Actions
 
-Writing reusable actions is a lot of work whether using pontil with Gleam or the
-GitHub Actions toolkit in JavaScript. What follows are some patterns and
+Writing reusable actions is a lot of work whether using pontil with Gleam or
+the GitHub Actions toolkit in JavaScript. What follows are some patterns and
 recommendations based on the actions that I've built.
 
 ## State Your Identity
@@ -27,7 +27,7 @@ fn log_action_identity() -> Nil {
 
 This will produce something like:
 
-```
+```text
 ▶ Run my-org/my-action@decafbad…
 my-org/my-action 1.2.0
 ```
@@ -38,8 +38,8 @@ without digging through git history or action version pins.
 ## Use Debug Logging Liberally
 
 Debug messages are skipped by default; they only appear when a workflow is
-re-run with debug logging enabled. There's a minimal performance cost and no log
-noise in normal operation, so there's no reason to be stingy.
+re-run with debug logging enabled. There's a minimal performance cost and no
+log noise in normal operation, so there's no reason to be stingy.
 
 ```gleam
 pontil.debug("Parsing " <> int.to_string(list.length(items)) <> " items")
@@ -50,7 +50,8 @@ pontil.debug("API response status: " <> int.to_string(status))
 Add debug logging at:
 
 - Entry and exit of significant operations
-- Loop iterations over expensive paths( especially when processing collections)
+- Loop iterations over expensive paths( especially when processing
+  collections)
 - Decision points where branching logic occurs
 - Before and after external calls (API requests, file I/O)
 
@@ -59,8 +60,8 @@ obvious _where_ to fix the issue if you have sufficient debug logging.
 
 ## Mask Secrets Before Any Logging
 
-Call `pontil.set_secret` as early as possible — before any code path that might
-log the value, even in debug output:
+Call `pontil.set_secret` as early as possible — before any code path that
+might log the value, even in debug output:
 
 ```gleam
 fn read_config() -> Result(Config, String) {
@@ -78,8 +79,8 @@ fn read_config() -> Result(Config, String) {
 
 ## Fail Fast with Clear Messages
 
-When something is unrecoverable, fail immediately with a message that tells the
-user what to fix. Don't let the action continue in a degraded state that
+When something is unrecoverable, fail immediately with a message that tells
+the user what to fix. Don't let the action continue in a degraded state that
 produces confusing failures later:
 
 ```gleam
@@ -96,10 +97,11 @@ fn validate_config(config: Config) -> Result(Config, String) {
 }
 ```
 
-For required inputs, use `pontil.get_input_opts(name, [pontil.InputRequired])`,
-as it already fails with a clear message. Reserve custom validation for
-constraints that input options can't express: value formats, valid ranges,
-mutually exclusive flags, or cross-field dependencies.
+For required inputs, use
+`pontil.get_input_opts(name, [pontil.InputRequired])`, as it already fails
+with a clear message. Reserve custom validation for constraints that input
+options can't express: value formats, valid ranges, mutually exclusive flags,
+or cross-field dependencies.
 
 ## Keep the Bundle Fresh in CI
 

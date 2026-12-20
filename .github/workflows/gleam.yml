@@ -1,10 +1,10 @@
 name: Gleam Test
 
 on:
+  pull_request:
   push:
     branches:
       - main
-  pull_request:
   workflow_dispatch:
 
 permissions: {}
@@ -14,23 +14,8 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  test-beam:
-    name: Gleam ${{ matrix.gleam }} OTP ${{ matrix.otp }}
-
-    strategy:
-      fail-fast: false
-      matrix:
-        gleam:
-          - "1.14"
-          - "1.15"
-          - "1.16"
-        otp:
-          - 27
-          - 28
-        include:
-          - gleam: "1.16"
-            otp: 28
-            quality: true
+  quality:
+    name: Gleam Quality
 
     runs-on: ubuntu-24.04
 
@@ -38,7 +23,88 @@ jobs:
       contents: read
 
     steps:
-      - name: Harden the runner
+      - name: Harden Runner
+        uses: step-security/harden-runner@2729a7c62761011636927c1fdd6ae297c79cf96c # v2.24.1
+        with:
+          disable-sudo: true
+          egress-policy: block
+          allowed-endpoints: >
+            *.actions.githubusercontent.com:443
+            api.github.com:443
+            builds.hex.pm:443
+            dl.deno.land:443
+            deno.com:443
+            github.com:443
+            hex.pm:443
+            mise.jdx.dev:443
+            nodejs.org:443
+            objects.githubusercontent.com:443
+            registry.npmjs.org:443
+            release-assets.githubusercontent.com:443
+            repo.hex.pm:443
+            tuf-repo-cdn.sigstore.dev:443
+
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: jdx/mise-action@c722c743dbd892aaee8cd40b27c07c71f159aa28 # v5.7.0
+        with:
+          minimum_release_age: 7d
+
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          key: builds@mise-${{ hashFiles('mise.lock', '**/manifest.toml') }}
+          path: |-
+            **/build
+
+      - name: Check dependency paths
+        run: mise run //:deps:paths
+
+      - name: Check dependency drift
+        run: mise run //:deps:drift
+
+      # - name: Check release tag triggers
+      #   run: mise run //:release:tags --check
+
+      - name: Check workflow test steps
+        run: mise run //:gleam:sync --check
+
+      - name: Build with warnings as errors
+        run: mise run //:build:strict
+
+      # - name: Format check
+      #   run: mise run //:format:check
+
+      - name: Lint
+        run: mise run //:lint
+
+  test-beam:
+    name: Gleam ${{ matrix.gleam }} OTP ${{ matrix.otp }}
+
+    strategy:
+      fail-fast: false
+      matrix:
+        gleam:
+          - '1.17'
+          - '1.18'
+          - '1.19'
+        otp:
+          - 27
+          - 28
+          - 29
+        exclude:
+          # Gleam 1.17 does not support OTP 29
+          - gleam: '1.17'
+            otp: 29
+
+    runs-on: ubuntu-24.04
+
+    permissions:
+      contents: read
+
+    steps:
+      - name: Harden Runner
         uses: step-security/harden-runner@2729a7c62761011636927c1fdd6ae297c79cf96c # v2.24.1
         with:
           disable-sudo: true
@@ -62,7 +128,7 @@ jobs:
         with:
           otp-version: ${{ matrix.otp }}
           gleam-version: ${{ matrix.gleam }}
-          rebar3-version: "3"
+          rebar3-version: '3'
 
       - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
@@ -70,90 +136,35 @@ jobs:
           path: |
             **/build
 
-      - name: Deps pontil_platform
-        run: gleam deps download
+      - name: Test `pontil_platform`
         working-directory: packages/pontil_platform
-      - name: Deps pontil_core
-        run: gleam deps download
-        working-directory: packages/pontil_core
-      - name: Deps pontil_summary
-        run: gleam deps download
-        working-directory: packages/pontil_summary
-      - name: Deps pontil
-        run: gleam deps download
-        working-directory: packages/pontil
-      - name: Deps pontil_context
-        run: gleam deps download
-        working-directory: packages/pontil_context
-      - name: Deps pontil_build
-        run: gleam deps download
-        working-directory: packages/pontil_build
+        run: |
+          gleam deps download
+          gleam test --target erlang
 
-      - name: Test pontil_platform
-        run: gleam test --target erlang
-        working-directory: packages/pontil_platform
-      - name: Test pontil_core
-        run: gleam test --target erlang
+      - name: Test `pontil_core`
         working-directory: packages/pontil_core
-      - name: Test pontil_summary
-        run: gleam test --target erlang
-        working-directory: packages/pontil_summary
-      - name: Test pontil_context
-        run: gleam test --target erlang
-        working-directory: packages/pontil_context
-      - name: Test pontil_build
-        run: gleam test --target erlang
-        working-directory: packages/pontil_build
+        run: |
+          gleam deps download
+          gleam test --target erlang
 
-      - name: Format check pontil_platform
-        if: matrix.quality
-        run: gleam format --check src test
-        working-directory: packages/pontil_platform
-      - name: Format check pontil_core
-        if: matrix.quality
-        run: gleam format --check src test
-        working-directory: packages/pontil_core
-      - name: Format check pontil_summary
-        if: matrix.quality
-        run: gleam format --check src test
+      - name: Test `pontil_summary`
         working-directory: packages/pontil_summary
-      - name: Format check pontil
-        if: matrix.quality
-        run: gleam format --check src test
-        working-directory: packages/pontil
-      - name: Format check pontil_context
-        if: matrix.quality
-        run: gleam format --check src test
-        working-directory: packages/pontil_context
-      - name: Format check pontil_build
-        if: matrix.quality
-        run: gleam format --check src test
-        working-directory: packages/pontil_build
+        run: |
+          gleam deps download
+          gleam test --target erlang
 
-      - name: Lint pontil_platform
-        if: matrix.quality
-        run: gleam run -m glinter
-        working-directory: packages/pontil_platform
-      - name: Lint pontil_core
-        if: matrix.quality
-        run: gleam run -m glinter
-        working-directory: packages/pontil_core
-      - name: Lint pontil_summary
-        if: matrix.quality
-        run: gleam run -m glinter
-        working-directory: packages/pontil_summary
-      - name: Lint pontil
-        if: matrix.quality
-        run: gleam run -m glinter
-        working-directory: packages/pontil
-      - name: Lint pontil_context
-        if: matrix.quality
-        run: gleam run -m glinter
+      - name: Test `pontil_context`
         working-directory: packages/pontil_context
-      - name: Lint pontil_build
-        if: matrix.quality
-        run: gleam run -m glinter
+        run: |
+          gleam deps download
+          gleam test --target erlang
+
+      - name: Test `pontil_build`
         working-directory: packages/pontil_build
+        run: |
+          gleam deps download
+          gleam test --target erlang
 
   test-bun:
     name: Gleam ${{ matrix.gleam }} OTP ${{ matrix.otp }} / Bun ${{ matrix.bun }}
@@ -162,13 +173,21 @@ jobs:
       fail-fast: false
       matrix:
         gleam:
-          - "1.14"
-          - "1.15"
-          - "1.16"
+          - '1.17'
+          - '1.18'
+          - '1.19'
         otp:
-          - 28
+          - 29
         bun:
           - latest
+        exclude:
+          # Gleam 1.17 does not support OTP 29
+          - gleam: '1.17'
+            otp: 29
+        include:
+          - gleam: '1.17'
+            otp: 28
+            bun: latest
 
     runs-on: ubuntu-24.04
 
@@ -200,7 +219,7 @@ jobs:
         with:
           otp-version: ${{ matrix.otp }}
           gleam-version: ${{ matrix.gleam }}
-          rebar3-version: "3"
+          rebar3-version: '3'
 
       - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
         id: bun
@@ -213,37 +232,35 @@ jobs:
           path: |
             **/build
 
-      - name: Deps pontil_platform
-        run: gleam deps download
+      - name: Test `pontil_platform`
         working-directory: packages/pontil_platform
-      - name: Deps pontil_core
-        run: gleam deps download
-        working-directory: packages/pontil_core
-      - name: Deps pontil_summary
-        run: gleam deps download
-        working-directory: packages/pontil_summary
-      - name: Deps pontil
-        run: gleam deps download
-        working-directory: packages/pontil
-      - name: Deps pontil_context
-        run: gleam deps download
-        working-directory: packages/pontil_context
+        run: |
+          gleam deps download
+          gleam test --target javascript --runtime bun
 
-      - name: Test pontil_platform
-        run: gleam test --target javascript --runtime bun
-        working-directory: packages/pontil_platform
-      - name: Test pontil_core
-        run: gleam test --target javascript --runtime bun
+      - name: Test `pontil_core`
         working-directory: packages/pontil_core
-      - name: Test pontil_summary
-        run: gleam test --target javascript --runtime bun
+        run: |
+          gleam deps download
+          gleam test --target javascript --runtime bun
+
+      - name: Test `pontil_summary`
         working-directory: packages/pontil_summary
-      - name: Test pontil
-        run: gleam test --target javascript --runtime bun
+        run: |
+          gleam deps download
+          gleam test --target javascript --runtime bun
+
+      - name: Test `pontil`
         working-directory: packages/pontil
-      - name: Test pontil_context
-        run: gleam test --target javascript --runtime bun
+        run: |
+          gleam deps download
+          gleam test --target javascript --runtime bun
+
+      - name: Test `pontil_context`
         working-directory: packages/pontil_context
+        run: |
+          gleam deps download
+          gleam test --target javascript --runtime bun
 
   test-deno:
     name: Gleam ${{ matrix.gleam }} OTP ${{ matrix.otp }} / Deno ${{ matrix.deno }}
@@ -252,13 +269,21 @@ jobs:
       fail-fast: false
       matrix:
         gleam:
-          - "1.14"
-          - "1.15"
-          - "1.16"
+          - '1.17'
+          - '1.18'
+          - '1.19'
         otp:
-          - 28
+          - 29
         deno:
           - v2.x
+        exclude:
+          # Gleam 1.17 does not support OTP 29
+          - gleam: '1.17'
+            otp: 29
+        include:
+          - gleam: '1.17'
+            otp: 28
+            deno: v2.x
 
     runs-on: ubuntu-24.04
 
@@ -292,7 +317,7 @@ jobs:
         with:
           otp-version: ${{ matrix.otp }}
           gleam-version: ${{ matrix.gleam }}
-          rebar3-version: "3"
+          rebar3-version: '3'
 
       - uses: denoland/setup-deno@22d081ff2d3a40755e97629de92e3bcbfa7cf2ed # v2.0.5
         id: deno
@@ -305,37 +330,35 @@ jobs:
           path: |
             **/build
 
-      - name: Deps pontil_platform
-        run: gleam deps download
+      - name: Test `pontil_platform`
         working-directory: packages/pontil_platform
-      - name: Deps pontil_core
-        run: gleam deps download
-        working-directory: packages/pontil_core
-      - name: Deps pontil_summary
-        run: gleam deps download
-        working-directory: packages/pontil_summary
-      - name: Deps pontil
-        run: gleam deps download
-        working-directory: packages/pontil
-      - name: Deps pontil_context
-        run: gleam deps download
-        working-directory: packages/pontil_context
+        run: |
+          gleam deps download
+          gleam test --target javascript --runtime deno
 
-      - name: Test pontil_platform
-        run: gleam test --target javascript --runtime deno
-        working-directory: packages/pontil_platform
-      - name: Test pontil_core
-        run: gleam test --target javascript --runtime deno
+      - name: Test `pontil_core`
         working-directory: packages/pontil_core
-      - name: Test pontil_summary
-        run: gleam test --target javascript --runtime deno
+        run: |
+          gleam deps download
+          gleam test --target javascript --runtime deno
+
+      - name: Test `pontil_summary`
         working-directory: packages/pontil_summary
-      - name: Test pontil
-        run: gleam test --target javascript --runtime deno
+        run: |
+          gleam deps download
+          gleam test --target javascript --runtime deno
+
+      - name: Test `pontil`
         working-directory: packages/pontil
-      - name: Test pontil_context
-        run: gleam test --target javascript --runtime deno
+        run: |
+          gleam deps download
+          gleam test --target javascript --runtime deno
+
+      - name: Test `pontil_context`
         working-directory: packages/pontil_context
+        run: |
+          gleam deps download
+          gleam test --target javascript --runtime deno
 
   test-node:
     name: Gleam ${{ matrix.gleam }} OTP ${{ matrix.otp }} / Node ${{ matrix.node }}
@@ -344,13 +367,25 @@ jobs:
       fail-fast: false
       matrix:
         gleam:
-          - "1.14"
-          - "1.15"
-          - "1.16"
+          - '1.17'
+          - '1.18'
+          - '1.19'
         otp:
-          - 28
+          - 29
         node:
           - 24.x
+          - 26.x
+        exclude:
+          # Gleam 1.17 does not support OTP 29
+          - gleam: '1.17'
+            otp: 29
+        include:
+          - gleam: '1.17'
+            otp: 28
+            node: 24.x
+          - gleam: '1.17'
+            otp: 28
+            node: 26.x
 
     runs-on: ubuntu-24.04
 
@@ -382,7 +417,7 @@ jobs:
         with:
           otp-version: ${{ matrix.otp }}
           gleam-version: ${{ matrix.gleam }}
-          rebar3-version: "3"
+          rebar3-version: '3'
 
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         id: node
@@ -395,34 +430,32 @@ jobs:
           path: |
             **/build
 
-      - name: Deps pontil_platform
-        run: gleam deps download
+      - name: Test `pontil_platform`
         working-directory: packages/pontil_platform
-      - name: Deps pontil_core
-        run: gleam deps download
-        working-directory: packages/pontil_core
-      - name: Deps pontil_summary
-        run: gleam deps download
-        working-directory: packages/pontil_summary
-      - name: Deps pontil
-        run: gleam deps download
-        working-directory: packages/pontil
-      - name: Deps pontil_context
-        run: gleam deps download
-        working-directory: packages/pontil_context
+        run: |
+          gleam deps download
+          gleam test --target javascript --runtime node
 
-      - name: Test pontil_platform
-        run: gleam test --target javascript --runtime node
-        working-directory: packages/pontil_platform
-      - name: Test pontil_core
-        run: gleam test --target javascript --runtime node
+      - name: Test `pontil_core`
         working-directory: packages/pontil_core
-      - name: Test pontil_summary
-        run: gleam test --target javascript --runtime node
+        run: |
+          gleam deps download
+          gleam test --target javascript --runtime node
+
+      - name: Test `pontil_summary`
         working-directory: packages/pontil_summary
-      - name: Test pontil
-        run: gleam test --target javascript --runtime node
+        run: |
+          gleam deps download
+          gleam test --target javascript --runtime node
+
+      - name: Test `pontil`
         working-directory: packages/pontil
-      - name: Test pontil_context
-        run: gleam test --target javascript --runtime node
+        run: |
+          gleam deps download
+          gleam test --target javascript --runtime node
+
+      - name: Test `pontil_context`
         working-directory: packages/pontil_context
+        run: |
+          gleam deps download
+          gleam test --target javascript --runtime node

@@ -2,6 +2,137 @@
 
 lockfile_version = 5
 
+[[tools.7zip]]
+version = "26.06"
+backend = "aqua:ip7z/7zip"
+specifiers = ["26"]
+
+[tools.7zip."platforms.linux-arm64"]
+checksum = "sha256:edcc408aacce77da5223728f2eceb5e9f6dc713b8a9df934ad21e2a7f7560627"
+checksum_source = "mise-versions"
+url = "https://github.com/ip7z/7zip/releases/download/26.06/7z2606-linux-arm64.tar.xz"
+url_api = "https://api.github.com/repos/ip7z/7zip/releases/assets/720543482"
+
+[tools.7zip."platforms.linux-arm64-musl"]
+checksum = "sha256:edcc408aacce77da5223728f2eceb5e9f6dc713b8a9df934ad21e2a7f7560627"
+checksum_source = "mise-versions"
+url = "https://github.com/ip7z/7zip/releases/download/26.06/7z2606-linux-arm64.tar.xz"
+url_api = "https://api.github.com/repos/ip7z/7zip/releases/assets/720543482"
+
+[tools.7zip."platforms.linux-x64"]
+checksum = "sha256:2b539cf067b2ad48e1baa5093dbaa8818b73542d1222a0ffde9dc5f2922ea62e"
+checksum_source = "mise-versions"
+url = "https://github.com/ip7z/7zip/releases/download/26.06/7z2606-linux-x64.tar.xz"
+url_api = "https://api.github.com/repos/ip7z/7zip/releases/assets/720543605"
+
+[tools.7zip."platforms.linux-x64-baseline"]
+checksum = "sha256:2b539cf067b2ad48e1baa5093dbaa8818b73542d1222a0ffde9dc5f2922ea62e"
+checksum_source = "mise-versions"
+url = "https://github.com/ip7z/7zip/releases/download/26.06/7z2606-linux-x64.tar.xz"
+url_api = "https://api.github.com/repos/ip7z/7zip/releases/assets/720543605"
+
+[tools.7zip."platforms.linux-x64-musl"]
+checksum = "sha256:2b539cf067b2ad48e1baa5093dbaa8818b73542d1222a0ffde9dc5f2922ea62e"
+checksum_source = "mise-versions"
+url = "https://github.com/ip7z/7zip/releases/download/26.06/7z2606-linux-x64.tar.xz"
+url_api = "https://api.github.com/repos/ip7z/7zip/releases/assets/720543605"
+
+[tools.7zip."platforms.linux-x64-musl-baseline"]
+checksum = "sha256:2b539cf067b2ad48e1baa5093dbaa8818b73542d1222a0ffde9dc5f2922ea62e"
+checksum_source = "mise-versions"
+url = "https://github.com/ip7z/7zip/releases/download/26.06/7z2606-linux-x64.tar.xz"
+url_api = "https://api.github.com/repos/ip7z/7zip/releases/assets/720543605"
+
+[tools.7zip."platforms.macos-arm64"]
+checksum = "sha256:b6f17920b4240940461dac8ef4009891881ac44d2a5ead625ede2ec8472185dd"
+checksum_source = "mise-versions"
+url = "https://github.com/ip7z/7zip/releases/download/26.06/7z2606-mac.tar.xz"
+url_api = "https://api.github.com/repos/ip7z/7zip/releases/assets/720543872"
+
+[tools.7zip."platforms.macos-x64"]
+checksum = "sha256:b6f17920b4240940461dac8ef4009891881ac44d2a5ead625ede2ec8472185dd"
+checksum_source = "mise-versions"
+url = "https://github.com/ip7z/7zip/releases/download/26.06/7z2606-mac.tar.xz"
+url_api = "https://api.github.com/repos/ip7z/7zip/releases/assets/720543872"
+
+[tools.7zip."platforms.macos-x64-baseline"]
+checksum = "sha256:b6f17920b4240940461dac8ef4009891881ac44d2a5ead625ede2ec8472185dd"
+checksum_source = "mise-versions"
+url = "https://github.com/ip7z/7zip/releases/download/26.06/7z2606-mac.tar.xz"
+url_api = "https://api.github.com/repos/ip7z/7zip/releases/assets/720543872"
+
+[tools.7zip."platforms.windows-x64"]
+checksum = "sha256:396c180f12d2247c24b0b1fcd482c6fc2a2700f61211ffede1061dd971f5e104"
+checksum_source = "mise-versions"
+url = "https://github.com/ip7z/7zip/releases/download/26.06/7z2606-extra.7z"
+url_api = "https://api.github.com/repos/ip7z/7zip/releases/assets/720543114"
+
+[tools.7zip."platforms.windows-x64-baseline"]
+checksum = "sha256:396c180f12d2247c24b0b1fcd482c6fc2a2700f61211ffede1061dd971f5e104"
+checksum_source = "mise-versions"
+url = "https://github.com/ip7z/7zip/releases/download/26.06/7z2606-extra.7z"
+url_api = "https://api.github.com/repos/ip7z/7zip/releases/assets/720543114"
+
+[[tools.bun]]
+version = "1.5.0"
+backend = "core:bun"
+specifiers = ["1"]
+
+[tools.bun."platforms.linux-arm64"]
+checksum = "sha256:24f0230bcb70747cf48920197a22ba4e057d67636381a3a764b6a77f7062f159"
+url = "https://github.com/oven-sh/bun/releases/download/bun-v1.5.0/bun-linux-aarch64.zip"
+url_api = "https://api.github.com/repos/oven-sh/bun/releases/assets/900958539"
+
+[tools.bun."platforms.linux-arm64-musl"]
+checksum = "sha256:b5f0ded586b0df8b01e6ed6747c7e34fe3deed2f3e2a5600c5c43172b2af2d43"
+url = "https://github.com/oven-sh/bun/releases/download/bun-v1.5.0/bun-linux-aarch64-musl.zip"
+url_api = "https://api.github.com/repos/oven-sh/bun/releases/assets/900959080"
+
+[tools.bun."platforms.linux-x64"]
+checksum = "sha256:a88270d43012c3dd0bf41f1977af753851c383b179c889ae1dba822c43533b8e"
+url = "https://github.com/oven-sh/bun/releases/download/bun-v1.5.0/bun-linux-x64.zip"
+url_api = "https://api.github.com/repos/oven-sh/bun/releases/assets/900958804"
+
+[tools.bun."platforms.linux-x64-baseline"]
+checksum = "sha256:95e57eecbe15d4570b0353bad0e9eee33656c8a4e533aee867781adbe2da701d"
+url = "https://github.com/oven-sh/bun/releases/download/bun-v1.5.0/bun-linux-x64-baseline.zip"
+url_api = "https://api.github.com/repos/oven-sh/bun/releases/assets/900961103"
+
+[tools.bun."platforms.linux-x64-musl"]
+checksum = "sha256:f8fbc2b0bdb495733e70306a627e4ea86d82ae6d4193b7f0a1c941a7c33f7d71"
+url = "https://github.com/oven-sh/bun/releases/download/bun-v1.5.0/bun-linux-x64-musl.zip"
+url_api = "https://api.github.com/repos/oven-sh/bun/releases/assets/900959252"
+
+[tools.bun."platforms.linux-x64-musl-baseline"]
+checksum = "sha256:a68553da0160d45be95d8eca6d4a34320877edf6e5b81286d69080cd956bfa74"
+url = "https://github.com/oven-sh/bun/releases/download/bun-v1.5.0/bun-linux-x64-musl-baseline.zip"
+url_api = "https://api.github.com/repos/oven-sh/bun/releases/assets/900961582"
+
+[tools.bun."platforms.macos-arm64"]
+checksum = "sha256:f194c2c97c18cf3b1e55b5be86bcc6f31d8fb614e196da266986df44027e6e67"
+url = "https://github.com/oven-sh/bun/releases/download/bun-v1.5.0/bun-darwin-aarch64.zip"
+url_api = "https://api.github.com/repos/oven-sh/bun/releases/assets/900958532"
+
+[tools.bun."platforms.macos-x64"]
+checksum = "sha256:02fc11bf84ae4fc0ff8b63e744f4e25599a277109e144f65b0e2f491bc9e29d5"
+url = "https://github.com/oven-sh/bun/releases/download/bun-v1.5.0/bun-darwin-x64.zip"
+url_api = "https://api.github.com/repos/oven-sh/bun/releases/assets/900958534"
+
+[tools.bun."platforms.macos-x64-baseline"]
+checksum = "sha256:4a680c67c2534ead464546ef32f541a74de6559790ff9876e029e937d0dfc4ec"
+url = "https://github.com/oven-sh/bun/releases/download/bun-v1.5.0/bun-darwin-x64-baseline.zip"
+url_api = "https://api.github.com/repos/oven-sh/bun/releases/assets/900961075"
+
+[tools.bun."platforms.windows-x64"]
+checksum = "sha256:a0d14cdac6a3b97cb232fa0786fd371f2634241067e3e6b7f0ed73dcb3054511"
+url = "https://github.com/oven-sh/bun/releases/download/bun-v1.5.0/bun-windows-x64.zip"
+url_api = "https://api.github.com/repos/oven-sh/bun/releases/assets/900960334"
+
+[tools.bun."platforms.windows-x64-baseline"]
+checksum = "sha256:b6f2774ac46a886adfc51882b1246fb2bc7ea54eda23de045877c09c65990238"
+url = "https://github.com/oven-sh/bun/releases/download/bun-v1.5.0/bun-windows-x64-baseline.zip"
+url_api = "https://api.github.com/repos/oven-sh/bun/releases/assets/900962348"
+
 [[tools.deno]]
 version = "2.9.10"
 backend = "core:deno"
@@ -19,7 +150,15 @@ url = "https://dl.deno.land/release/v2.9.10/deno-aarch64-unknown-linux-gnu.zip"
 checksum = "sha256:8e107a598f66d9d48f1999265db7a6e9fc4f3454c30a1a0fe5e02b7ea46f2cd4"
 url = "https://dl.deno.land/release/v2.9.10/deno-x86_64-unknown-linux-gnu.zip"
 
+[tools.deno."platforms.linux-x64-baseline"]
+checksum = "sha256:8e107a598f66d9d48f1999265db7a6e9fc4f3454c30a1a0fe5e02b7ea46f2cd4"
+url = "https://dl.deno.land/release/v2.9.10/deno-x86_64-unknown-linux-gnu.zip"
+
 [tools.deno."platforms.linux-x64-musl"]
+checksum = "sha256:8e107a598f66d9d48f1999265db7a6e9fc4f3454c30a1a0fe5e02b7ea46f2cd4"
+url = "https://dl.deno.land/release/v2.9.10/deno-x86_64-unknown-linux-gnu.zip"
+
+[tools.deno."platforms.linux-x64-musl-baseline"]
 checksum = "sha256:8e107a598f66d9d48f1999265db7a6e9fc4f3454c30a1a0fe5e02b7ea46f2cd4"
 url = "https://dl.deno.land/release/v2.9.10/deno-x86_64-unknown-linux-gnu.zip"
 
@@ -31,7 +170,15 @@ url = "https://dl.deno.land/release/v2.9.10/deno-aarch64-apple-darwin.zip"
 checksum = "sha256:cee473d4b6f2f5ea2b75923805733ffeaabc30d93e59d7cbf6db26f835d33f97"
 url = "https://dl.deno.land/release/v2.9.10/deno-x86_64-apple-darwin.zip"
 
+[tools.deno."platforms.macos-x64-baseline"]
+checksum = "sha256:cee473d4b6f2f5ea2b75923805733ffeaabc30d93e59d7cbf6db26f835d33f97"
+url = "https://dl.deno.land/release/v2.9.10/deno-x86_64-apple-darwin.zip"
+
 [tools.deno."platforms.windows-x64"]
+checksum = "sha256:f1b2c14a48f1c4ff949c35068342bc9a001bc7a05e6b2adfed2fe8ddcdd62b1f"
+url = "https://dl.deno.land/release/v2.9.10/deno-x86_64-pc-windows-msvc.zip"
+
+[tools.deno."platforms.windows-x64-baseline"]
 checksum = "sha256:f1b2c14a48f1c4ff949c35068342bc9a001bc7a05e6b2adfed2fe8ddcdd62b1f"
 url = "https://dl.deno.land/release/v2.9.10/deno-x86_64-pc-windows-msvc.zip"
 
@@ -48,6 +195,10 @@ checksum = "sha256:bdc050c05e96043dd6faeb6d1c2777580431ca3f429c90be3e6e283f58508
 url = "https://builds.hex.pm/builds/otp/arm64/ubuntu-24.04/OTP-29.2.1.tar.gz"
 
 [tools.erlang."platforms.linux-x64"]
+checksum = "sha256:7f2e7c33a3435b7c23f2c79f0b7d4901ae9fe06a63d0b3d7732d7267727bbe17"
+url = "https://builds.hex.pm/builds/otp/amd64/ubuntu-24.04/OTP-29.2.1.tar.gz"
+
+[tools.erlang."platforms.linux-x64-baseline"]
 checksum = "sha256:7f2e7c33a3435b7c23f2c79f0b7d4901ae9fe06a63d0b3d7732d7267727bbe17"
 url = "https://builds.hex.pm/builds/otp/amd64/ubuntu-24.04/OTP-29.2.1.tar.gz"
 
@@ -68,6 +219,12 @@ url = "https://github.com/erlang/otp/releases/download/OTP-29.2.1/otp_src_29.2.1
 url_api = "https://api.github.com/repos/erlang/otp/releases/assets/915112502"
 install = "source"
 
+[tools.erlang."platforms.linux-x64-musl-baseline"]
+checksum = "sha256:f0e009b4279f0ec8c1071b470e83203ffe510ba48ac978f1f5ab394552b72491"
+url = "https://github.com/erlang/otp/releases/download/OTP-29.2.1/otp_src_29.2.1.tar.gz"
+url_api = "https://api.github.com/repos/erlang/otp/releases/assets/915112502"
+install = "source"
+
 [tools.erlang."platforms.macos-arm64"]
 checksum = "sha256:2b72de90a233f581f3abd9da0d2e3688b4adcbd43933a49cf6c129b8c7212c9e"
 url = "https://github.com/erlef/otp_builds/releases/download/OTP-29.2.1/otp-aarch64-apple-darwin.tar.gz"
@@ -78,44 +235,20 @@ checksum = "sha256:f81a3ccb6afe48dc595bc58943ad0a3160d7fd88dbe1a6f37fcd5fce5011c
 url = "https://github.com/erlef/otp_builds/releases/download/OTP-29.2.1/otp-x86_64-apple-darwin.tar.gz"
 url_api = "https://api.github.com/repos/erlef/otp_builds/releases/assets/915008603"
 
+[tools.erlang."platforms.macos-x64-baseline"]
+checksum = "sha256:f81a3ccb6afe48dc595bc58943ad0a3160d7fd88dbe1a6f37fcd5fce5011cef2"
+url = "https://github.com/erlef/otp_builds/releases/download/OTP-29.2.1/otp-x86_64-apple-darwin.tar.gz"
+url_api = "https://api.github.com/repos/erlef/otp_builds/releases/assets/915008603"
+
 [tools.erlang."platforms.windows-x64"]
 checksum = "sha256:de29ffc872567d271d1ef94a8d174dbfcd63e44700540e3130571ced09eabb8f"
 url = "https://github.com/erlang/otp/releases/download/OTP-29.2.1/otp_win64_29.2.1.zip"
 url_api = "https://api.github.com/repos/erlang/otp/releases/assets/915697158"
 
-[[tools."github:ceejbot/tomato"]]
-version = "1.1.0"
-backend = "github:ceejbot/tomato"
-specifiers = ["1.1.0"]
-unsupported_platforms = [
-    "linux-arm64",
-    "linux-arm64-musl",
-    "windows-x64",
-]
-
-[tools."github:ceejbot/tomato"."platforms.linux-x64"]
-checksum = "sha256:a3f9e5b2701a0d9bfd06745d61ab9fd7bc651e219dfddea4a08e47b4c3656b28"
-checksum_source = "mise-versions"
-url = "https://github.com/ceejbot/tomato/releases/download/v1.1.0/tomato-x86_64-unknown-linux-gnu.tar.gz"
-url_api = "https://api.github.com/repos/ceejbot/tomato/releases/assets/460062828"
-
-[tools."github:ceejbot/tomato"."platforms.linux-x64-musl"]
-checksum = "sha256:a3f9e5b2701a0d9bfd06745d61ab9fd7bc651e219dfddea4a08e47b4c3656b28"
-checksum_source = "mise-versions"
-url = "https://github.com/ceejbot/tomato/releases/download/v1.1.0/tomato-x86_64-unknown-linux-gnu.tar.gz"
-url_api = "https://api.github.com/repos/ceejbot/tomato/releases/assets/460062828"
-
-[tools."github:ceejbot/tomato"."platforms.macos-arm64"]
-checksum = "sha256:3bbadb941fa984753b84f8ddd09e72d8d126d1d5ee3857fba118b6250c9a1428"
-checksum_source = "mise-versions"
-url = "https://github.com/ceejbot/tomato/releases/download/v1.1.0/tomato-aarch64-apple-darwin.tar.gz"
-url_api = "https://api.github.com/repos/ceejbot/tomato/releases/assets/460063166"
-
-[tools."github:ceejbot/tomato"."platforms.macos-x64"]
-checksum = "sha256:868e64bc3dae04b5cd28d078c27f7c60e791bc1742089600042774a2201590bc"
-checksum_source = "mise-versions"
-url = "https://github.com/ceejbot/tomato/releases/download/v1.1.0/tomato-x86_64-apple-darwin.tar.gz"
-url_api = "https://api.github.com/repos/ceejbot/tomato/releases/assets/460063173"
+[tools.erlang."platforms.windows-x64-baseline"]
+checksum = "sha256:de29ffc872567d271d1ef94a8d174dbfcd63e44700540e3130571ced09eabb8f"
+url = "https://github.com/erlang/otp/releases/download/OTP-29.2.1/otp_win64_29.2.1.zip"
+url_api = "https://api.github.com/repos/erlang/otp/releases/assets/915697158"
 
 [[tools.gleam]]
 version = "1.19.2"
@@ -140,7 +273,19 @@ url = "https://github.com/gleam-lang/gleam/releases/download/v1.19.2/gleam-v1.19
 url_api = "https://api.github.com/repos/gleam-lang/gleam/releases/assets/633423401"
 provenance = "github-attestations"
 
+[tools.gleam."platforms.linux-x64-baseline"]
+checksum = "sha256:2ba2afb66ca9f6dcc01a4a6e9169b6942963bad6483bec9571ddc078cfe6f41f"
+url = "https://github.com/gleam-lang/gleam/releases/download/v1.19.2/gleam-v1.19.2-x86_64-unknown-linux-musl.tar.gz"
+url_api = "https://api.github.com/repos/gleam-lang/gleam/releases/assets/633423401"
+provenance = "github-attestations"
+
 [tools.gleam."platforms.linux-x64-musl"]
+checksum = "sha256:2ba2afb66ca9f6dcc01a4a6e9169b6942963bad6483bec9571ddc078cfe6f41f"
+url = "https://github.com/gleam-lang/gleam/releases/download/v1.19.2/gleam-v1.19.2-x86_64-unknown-linux-musl.tar.gz"
+url_api = "https://api.github.com/repos/gleam-lang/gleam/releases/assets/633423401"
+provenance = "github-attestations"
+
+[tools.gleam."platforms.linux-x64-musl-baseline"]
 checksum = "sha256:2ba2afb66ca9f6dcc01a4a6e9169b6942963bad6483bec9571ddc078cfe6f41f"
 url = "https://github.com/gleam-lang/gleam/releases/download/v1.19.2/gleam-v1.19.2-x86_64-unknown-linux-musl.tar.gz"
 url_api = "https://api.github.com/repos/gleam-lang/gleam/releases/assets/633423401"
@@ -158,53 +303,23 @@ url = "https://github.com/gleam-lang/gleam/releases/download/v1.19.2/gleam-v1.19
 url_api = "https://api.github.com/repos/gleam-lang/gleam/releases/assets/633423317"
 provenance = "github-attestations"
 
+[tools.gleam."platforms.macos-x64-baseline"]
+checksum = "sha256:c578192530507b868c4a6c8cb7ad5d2ab0830890257f41036f17c82853f19d05"
+url = "https://github.com/gleam-lang/gleam/releases/download/v1.19.2/gleam-v1.19.2-x86_64-apple-darwin.tar.gz"
+url_api = "https://api.github.com/repos/gleam-lang/gleam/releases/assets/633423317"
+provenance = "github-attestations"
+
 [tools.gleam."platforms.windows-x64"]
 checksum = "sha256:21744a7fb040f64142c1b45b7a0149bf2c46b4aa46b435abd35848f9821ce729"
 url = "https://github.com/gleam-lang/gleam/releases/download/v1.19.2/gleam-v1.19.2-x86_64-pc-windows-msvc.zip"
 url_api = "https://api.github.com/repos/gleam-lang/gleam/releases/assets/633423359"
 provenance = "github-attestations"
 
-[[tools.hk]]
-version = "2.18.0"
-backend = "packslip:github.com/jdx/hk"
-specifiers = ["2.18"]
-unsupported_platforms = ["macos-x64"]
-
-[tools.hk."platforms.linux-arm64"]
-checksum = "sha256:d5e23a3802b83561bee53e7857ba770992a38b69618ee2c6e191e3255e68a521"
-url = "https://github.com/jdx/hk/releases/download/v2.18.0/hk-aarch64-unknown-linux-gnu.tar.gz"
-signer = "sigstore-oidc:https://github.com/jdx/hk/.github/workflows/release.yml"
-repository_ids = { repository = "922514152" }
-
-[tools.hk."platforms.linux-arm64-musl"]
-checksum = "sha256:2ab68ee327afab245e27dc841b3255b1994f33c0f30a613c90feb922207f8143"
-url = "https://github.com/jdx/hk/releases/download/v2.18.0/hk-aarch64-unknown-linux-musl.tar.gz"
-signer = "sigstore-oidc:https://github.com/jdx/hk/.github/workflows/release.yml"
-repository_ids = { repository = "922514152" }
-
-[tools.hk."platforms.linux-x64"]
-checksum = "sha256:f9e7474101c07082c5c2f527a133099429d744fe82d8cc5f61f58e5e1095e6dd"
-url = "https://github.com/jdx/hk/releases/download/v2.18.0/hk-x86_64-unknown-linux-gnu.tar.gz"
-signer = "sigstore-oidc:https://github.com/jdx/hk/.github/workflows/release.yml"
-repository_ids = { repository = "922514152" }
-
-[tools.hk."platforms.linux-x64-musl"]
-checksum = "sha256:b541ae9b27bd5dfe7441c11d193e6ed284433faa468b27c1531206b18b0c0dad"
-url = "https://github.com/jdx/hk/releases/download/v2.18.0/hk-x86_64-unknown-linux-musl.tar.gz"
-signer = "sigstore-oidc:https://github.com/jdx/hk/.github/workflows/release.yml"
-repository_ids = { repository = "922514152" }
-
-[tools.hk."platforms.macos-arm64"]
-checksum = "sha256:89beae745e524c261604c859eee0e90cff079dd5642dd89d71422eea5c5daa01"
-url = "https://github.com/jdx/hk/releases/download/v2.18.0/hk-aarch64-apple-darwin.tar.gz"
-signer = "sigstore-oidc:https://github.com/jdx/hk/.github/workflows/release.yml"
-repository_ids = { repository = "922514152" }
-
-[tools.hk."platforms.windows-x64"]
-checksum = "sha256:d5befdfb06ebf9252415e6dcaff6060169fd83695586c77e19d5dc2427733647"
-url = "https://github.com/jdx/hk/releases/download/v2.18.0/hk-x86_64-pc-windows-msvc.zip"
-signer = "sigstore-oidc:https://github.com/jdx/hk/.github/workflows/release.yml"
-repository_ids = { repository = "922514152" }
+[tools.gleam."platforms.windows-x64-baseline"]
+checksum = "sha256:21744a7fb040f64142c1b45b7a0149bf2c46b4aa46b435abd35848f9821ce729"
+url = "https://github.com/gleam-lang/gleam/releases/download/v1.19.2/gleam-v1.19.2-x86_64-pc-windows-msvc.zip"
+url_api = "https://api.github.com/repos/gleam-lang/gleam/releases/assets/633423359"
+provenance = "github-attestations"
 
 [[tools.node]]
 version = "24.24.0"
@@ -223,7 +338,15 @@ url = "https://unofficial-builds.nodejs.org/download/release/v24.24.0/node-v24.2
 checksum = "sha256:dde10a3a9dc4b3a942ecd0aef322dd9ed3ad869eebe7988cfba8101efd6ea937"
 url = "https://nodejs.org/dist/v24.24.0/node-v24.24.0-linux-x64.tar.gz"
 
+[tools.node."platforms.linux-x64-baseline"]
+checksum = "sha256:dde10a3a9dc4b3a942ecd0aef322dd9ed3ad869eebe7988cfba8101efd6ea937"
+url = "https://nodejs.org/dist/v24.24.0/node-v24.24.0-linux-x64.tar.gz"
+
 [tools.node."platforms.linux-x64-musl"]
+checksum = "sha256:88493a09f6c2e5c1d9606b96a8920c09645cef911c90c3a09ef37c9613d3d3f0"
+url = "https://unofficial-builds.nodejs.org/download/release/v24.24.0/node-v24.24.0-linux-x64-musl.tar.gz"
+
+[tools.node."platforms.linux-x64-musl-baseline"]
 checksum = "sha256:88493a09f6c2e5c1d9606b96a8920c09645cef911c90c3a09ef37c9613d3d3f0"
 url = "https://unofficial-builds.nodejs.org/download/release/v24.24.0/node-v24.24.0-linux-x64-musl.tar.gz"
 
@@ -235,7 +358,15 @@ url = "https://nodejs.org/dist/v24.24.0/node-v24.24.0-darwin-arm64.tar.gz"
 checksum = "sha256:584e8ea7a28ae61bd74d550c23883026b6febf7c0def35588a0ff62128875272"
 url = "https://nodejs.org/dist/v24.24.0/node-v24.24.0-darwin-x64.tar.gz"
 
+[tools.node."platforms.macos-x64-baseline"]
+checksum = "sha256:584e8ea7a28ae61bd74d550c23883026b6febf7c0def35588a0ff62128875272"
+url = "https://nodejs.org/dist/v24.24.0/node-v24.24.0-darwin-x64.tar.gz"
+
 [tools.node."platforms.windows-x64"]
+checksum = "sha256:97cde0e6f2bfc44422cdb37ea507ca06f257b8bd70852ee532d44684e46561fc"
+url = "https://nodejs.org/dist/v24.24.0/node-v24.24.0-win-x64.zip"
+
+[tools.node."platforms.windows-x64-baseline"]
 checksum = "sha256:97cde0e6f2bfc44422cdb37ea507ca06f257b8bd70852ee532d44684e46561fc"
 url = "https://nodejs.org/dist/v24.24.0/node-v24.24.0-win-x64.zip"
 
@@ -262,7 +393,19 @@ checksum_source = "mise-versions"
 url = "https://github.com/nushell/nushell/releases/download/0.117.0/nu-0.117.0-x86_64-unknown-linux-gnu.tar.gz"
 url_api = "https://api.github.com/repos/nushell/nushell/releases/assets/729055920"
 
+[tools.nu."platforms.linux-x64-baseline"]
+checksum = "sha256:33b907da92b0e80bd10fea9fa0e8a1624cabfebd89ee2568e365da3c492ffc68"
+checksum_source = "mise-versions"
+url = "https://github.com/nushell/nushell/releases/download/0.117.0/nu-0.117.0-x86_64-unknown-linux-gnu.tar.gz"
+url_api = "https://api.github.com/repos/nushell/nushell/releases/assets/729055920"
+
 [tools.nu."platforms.linux-x64-musl"]
+checksum = "sha256:2b808786d44af41170a29f8b9a15b5113bb6ea5dda9221098eca932f8a149924"
+checksum_source = "mise-versions"
+url = "https://github.com/nushell/nushell/releases/download/0.117.0/nu-0.117.0-x86_64-unknown-linux-musl.tar.gz"
+url_api = "https://api.github.com/repos/nushell/nushell/releases/assets/729056401"
+
+[tools.nu."platforms.linux-x64-musl-baseline"]
 checksum = "sha256:2b808786d44af41170a29f8b9a15b5113bb6ea5dda9221098eca932f8a149924"
 checksum_source = "mise-versions"
 url = "https://github.com/nushell/nushell/releases/download/0.117.0/nu-0.117.0-x86_64-unknown-linux-musl.tar.gz"
@@ -280,7 +423,19 @@ checksum_source = "mise-versions"
 url = "https://github.com/nushell/nushell/releases/download/0.117.0/nu-0.117.0-x86_64-apple-darwin.tar.gz"
 url_api = "https://api.github.com/repos/nushell/nushell/releases/assets/729050536"
 
+[tools.nu."platforms.macos-x64-baseline"]
+checksum = "sha256:f44a99227d1fd19d7da9b4a60adbe32bf45700dc25f1a3cb08e4979dee0c1b2f"
+checksum_source = "mise-versions"
+url = "https://github.com/nushell/nushell/releases/download/0.117.0/nu-0.117.0-x86_64-apple-darwin.tar.gz"
+url_api = "https://api.github.com/repos/nushell/nushell/releases/assets/729050536"
+
 [tools.nu."platforms.windows-x64"]
+checksum = "sha256:8a135f25d3f22f1542107eb117e94628af35ce65402cbc098bfb26914227d3b2"
+checksum_source = "mise-versions"
+url = "https://github.com/nushell/nushell/releases/download/0.117.0/nu-0.117.0-x86_64-pc-windows-msvc.zip"
+url_api = "https://api.github.com/repos/nushell/nushell/releases/assets/729111223"
+
+[tools.nu."platforms.windows-x64-baseline"]
 checksum = "sha256:8a135f25d3f22f1542107eb117e94628af35ce65402cbc098bfb26914227d3b2"
 checksum_source = "mise-versions"
 url = "https://github.com/nushell/nushell/releases/download/0.117.0/nu-0.117.0-x86_64-pc-windows-msvc.zip"
@@ -312,7 +467,19 @@ url = "https://github.com/erlang/rebar3/releases/download/3.28.1/rebar3"
 url_api = "https://api.github.com/repos/erlang/rebar3/releases/assets/846195304"
 provenance = "github-attestations"
 
+[tools.rebar."platforms.linux-x64-baseline"]
+checksum = "sha256:e4946e0906c5116dc2fabf80ea4831adab69137b43c8aa1aed719d2e91093122"
+url = "https://github.com/erlang/rebar3/releases/download/3.28.1/rebar3"
+url_api = "https://api.github.com/repos/erlang/rebar3/releases/assets/846195304"
+provenance = "github-attestations"
+
 [tools.rebar."platforms.linux-x64-musl"]
+checksum = "sha256:e4946e0906c5116dc2fabf80ea4831adab69137b43c8aa1aed719d2e91093122"
+url = "https://github.com/erlang/rebar3/releases/download/3.28.1/rebar3"
+url_api = "https://api.github.com/repos/erlang/rebar3/releases/assets/846195304"
+provenance = "github-attestations"
+
+[tools.rebar."platforms.linux-x64-musl-baseline"]
 checksum = "sha256:e4946e0906c5116dc2fabf80ea4831adab69137b43c8aa1aed719d2e91093122"
 url = "https://github.com/erlang/rebar3/releases/download/3.28.1/rebar3"
 url_api = "https://api.github.com/repos/erlang/rebar3/releases/assets/846195304"
@@ -330,57 +497,22 @@ url = "https://github.com/erlang/rebar3/releases/download/3.28.1/rebar3"
 url_api = "https://api.github.com/repos/erlang/rebar3/releases/assets/846195304"
 provenance = "github-attestations"
 
+[tools.rebar."platforms.macos-x64-baseline"]
+checksum = "sha256:e4946e0906c5116dc2fabf80ea4831adab69137b43c8aa1aed719d2e91093122"
+url = "https://github.com/erlang/rebar3/releases/download/3.28.1/rebar3"
+url_api = "https://api.github.com/repos/erlang/rebar3/releases/assets/846195304"
+provenance = "github-attestations"
+
 [tools.rebar."platforms.windows-x64"]
 checksum = "sha256:e4946e0906c5116dc2fabf80ea4831adab69137b43c8aa1aed719d2e91093122"
 url = "https://github.com/erlang/rebar3/releases/download/3.28.1/rebar3"
 url_api = "https://api.github.com/repos/erlang/rebar3/releases/assets/846195304"
 provenance = "github-attestations"
 
-[[tools.rumdl]]
-version = "0.4.4"
-backend = "aqua:rvben/rumdl"
-specifiers = ["0.4"]
-
-[tools.rumdl."platforms.linux-arm64"]
-checksum = "sha256:3da7d55102f93641d27953b262a2f8dd4a7b6b56101744d5cad55d0bf80cb9a9"
-url = "https://github.com/rvben/rumdl/releases/download/v0.4.4/rumdl-v0.4.4-aarch64-unknown-linux-gnu.tar.gz"
-url_api = "https://api.github.com/repos/rvben/rumdl/releases/assets/930763903"
-provenance = "github-attestations"
-
-[tools.rumdl."platforms.linux-arm64-musl"]
-checksum = "sha256:d7ac186cd48b5f7740c985f1106a4f1be761e852d273aa1d1bd2d6b29547b45a"
-url = "https://github.com/rvben/rumdl/releases/download/v0.4.4/rumdl-v0.4.4-aarch64-unknown-linux-musl.tar.gz"
-url_api = "https://api.github.com/repos/rvben/rumdl/releases/assets/930763899"
-provenance = "github-attestations"
-
-[tools.rumdl."platforms.linux-x64"]
-checksum = "sha256:ca0b6e1508e57ff0dfb370ac6567e08a969a8e89354b31ab41bbf3554e68388e"
-url = "https://github.com/rvben/rumdl/releases/download/v0.4.4/rumdl-v0.4.4-x86_64-unknown-linux-gnu.tar.gz"
-url_api = "https://api.github.com/repos/rvben/rumdl/releases/assets/930763908"
-provenance = "github-attestations"
-
-[tools.rumdl."platforms.linux-x64-musl"]
-checksum = "sha256:790ee6380c6dc5488f66eb8bfdcf0148132641cd797db89f2b7ad75a950f88c0"
-url = "https://github.com/rvben/rumdl/releases/download/v0.4.4/rumdl-v0.4.4-x86_64-unknown-linux-musl.tar.gz"
-url_api = "https://api.github.com/repos/rvben/rumdl/releases/assets/930763906"
-provenance = "github-attestations"
-
-[tools.rumdl."platforms.macos-arm64"]
-checksum = "sha256:6ee1a1063538cc8d999634d050540ce52f9dc4b166fc667d140d5703bfd0ff92"
-url = "https://github.com/rvben/rumdl/releases/download/v0.4.4/rumdl-v0.4.4-aarch64-apple-darwin.tar.gz"
-url_api = "https://api.github.com/repos/rvben/rumdl/releases/assets/930763905"
-provenance = "github-attestations"
-
-[tools.rumdl."platforms.macos-x64"]
-checksum = "sha256:56e8dadf905bc879b30fc38e6efe728409d7bb26b6170622dd9ffb75d0b5e202"
-url = "https://github.com/rvben/rumdl/releases/download/v0.4.4/rumdl-v0.4.4-x86_64-apple-darwin.tar.gz"
-url_api = "https://api.github.com/repos/rvben/rumdl/releases/assets/930763896"
-provenance = "github-attestations"
-
-[tools.rumdl."platforms.windows-x64"]
-checksum = "sha256:30eff563102c7d9012294ca371e7230ffba347dc3f61a389a6ddcee57b31e519"
-url = "https://github.com/rvben/rumdl/releases/download/v0.4.4/rumdl-v0.4.4-x86_64-pc-windows-msvc.zip"
-url_api = "https://api.github.com/repos/rvben/rumdl/releases/assets/930763902"
+[tools.rebar."platforms.windows-x64-baseline"]
+checksum = "sha256:e4946e0906c5116dc2fabf80ea4831adab69137b43c8aa1aed719d2e91093122"
+url = "https://github.com/erlang/rebar3/releases/download/3.28.1/rebar3"
+url_api = "https://api.github.com/repos/erlang/rebar3/releases/assets/846195304"
 provenance = "github-attestations"
 
 [[tools.vale]]
@@ -406,7 +538,19 @@ checksum_source = "mise-versions"
 url = "https://github.com/vale-cli/vale/releases/download/v3.33.2/vale_3.33.2_Linux_64-bit.tar.gz"
 url_api = "https://api.github.com/repos/vale-cli/vale/releases/assets/947049215"
 
+[tools.vale."platforms.linux-x64-baseline"]
+checksum = "sha256:ef04b950da574cc8eda6bc51293e49efae84026a6a8df7928a7f8ca0333af706"
+checksum_source = "mise-versions"
+url = "https://github.com/vale-cli/vale/releases/download/v3.33.2/vale_3.33.2_Linux_64-bit.tar.gz"
+url_api = "https://api.github.com/repos/vale-cli/vale/releases/assets/947049215"
+
 [tools.vale."platforms.linux-x64-musl"]
+checksum = "sha256:ef04b950da574cc8eda6bc51293e49efae84026a6a8df7928a7f8ca0333af706"
+checksum_source = "mise-versions"
+url = "https://github.com/vale-cli/vale/releases/download/v3.33.2/vale_3.33.2_Linux_64-bit.tar.gz"
+url_api = "https://api.github.com/repos/vale-cli/vale/releases/assets/947049215"
+
+[tools.vale."platforms.linux-x64-musl-baseline"]
 checksum = "sha256:ef04b950da574cc8eda6bc51293e49efae84026a6a8df7928a7f8ca0333af706"
 checksum_source = "mise-versions"
 url = "https://github.com/vale-cli/vale/releases/download/v3.33.2/vale_3.33.2_Linux_64-bit.tar.gz"
@@ -424,7 +568,19 @@ checksum_source = "mise-versions"
 url = "https://github.com/vale-cli/vale/releases/download/v3.33.2/vale_3.33.2_macOS_64-bit.tar.gz"
 url_api = "https://api.github.com/repos/vale-cli/vale/releases/assets/947049221"
 
+[tools.vale."platforms.macos-x64-baseline"]
+checksum = "sha256:a04a27ebb579c58e6d33e283ad56a85bd01d695c2e1d5b8aa0c2b1594505ecb5"
+checksum_source = "mise-versions"
+url = "https://github.com/vale-cli/vale/releases/download/v3.33.2/vale_3.33.2_macOS_64-bit.tar.gz"
+url_api = "https://api.github.com/repos/vale-cli/vale/releases/assets/947049221"
+
 [tools.vale."platforms.windows-x64"]
+checksum = "sha256:ea161253a39e6a05c4d2fe3989a55e6a7b65248db5e4efff6eb2dfe53a915bb5"
+checksum_source = "mise-versions"
+url = "https://github.com/vale-cli/vale/releases/download/v3.33.2/vale_3.33.2_Windows_64-bit.zip"
+url_api = "https://api.github.com/repos/vale-cli/vale/releases/assets/947049465"
+
+[tools.vale."platforms.windows-x64-baseline"]
 checksum = "sha256:ea161253a39e6a05c4d2fe3989a55e6a7b65248db5e4efff6eb2dfe53a915bb5"
 checksum_source = "mise-versions"
 url = "https://github.com/vale-cli/vale/releases/download/v3.33.2/vale_3.33.2_Windows_64-bit.zip"

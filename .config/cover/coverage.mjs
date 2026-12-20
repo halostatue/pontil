@@ -1,15 +1,14 @@
 #!/usr/bin/env node
-//MISE description="Report line coverage on Node (requires javascript.source_maps)"
-//USAGE flag "--details" help="Show uncovered lines"
-//USAGE arg "<dir>" help="Package directory"
 
 // Line coverage for a Gleam package on the JavaScript target, using Node.
 //
-// Run from a package root after `gleam build --target javascript`, with
-// `javascript.source_maps = true` in gleam.toml:
+// Usage: coverage.mjs [--details] [DIR]
+//
+// DIR is the package directory (default: the current directory). Run it after
+// `gleam build --target javascript`, with `javascript.source_maps = true` in gleam.toml:
 //
 // ```sh
-// mise run //:cover:javascript:run "$PWD"
+// node .config/cover/coverage.mjs --details packages/pontil_core
 // ```
 //
 // The test module's `main/0` runs under Node with `NODE_V8_COVERAGE` set. The raw V8
@@ -37,13 +36,10 @@ import { fileURLToPath } from "node:url";
 const BASE64 =
   "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
 
-const details = process.env.usage_details === "true";
-const dir = process.env.usage_dir;
-
-if (!dir) {
-  console.error("usage_dir is required; run this through mise");
-  process.exit(2);
-}
+const args = process.argv.slice(2);
+const details = args.includes("--details");
+const rest = args.filter((arg) => arg !== "--details");
+const dir = rest[0] ?? ".";
 
 process.chdir(dir);
 

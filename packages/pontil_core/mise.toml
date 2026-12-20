@@ -4,19 +4,22 @@ extends = "gleam:test:dual"
 [tasks.build]
 extends = "gleam:build:dual"
 
-[tasks."build:warning"]
-extends = "gleam:build:warning:dual"
+[tasks."build:strict"]
+extends = "gleam:build:strict:dual"
 
 [tasks.lint]
 extends = "gleam:lint"
 
 [tasks.cover]
-extends = "gleam:cover:javascript"
+quiet = true
+depends = [":cover:javascript"]
 
 [tasks."cover:javascript"]
+quiet = true
 extends = "gleam:cover:javascript"
 
 [tasks."cover:erlang"]
+quiet = true
 extends = "gleam:cover:erlang"
 
 [tasks.docs]

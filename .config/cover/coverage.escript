@@ -1,4 +1,5 @@
 #!/usr/bin/env escript
+
 %% Line coverage for a Gleam package on the Erlang target.
 %%
 %% Run from a package root after `gleam build --target erlang`:
@@ -20,13 +21,15 @@
 %% Exits 1 if any test fails.
 -mode(compile).
 
-main(_) ->
-    Dir = case os:getenv("usage_dir") of
-              false -> ".";
-              Value -> Value
+main(Args) ->
+    {Flags, Rest} = lists:partition(fun(A) -> A =:= "--details" end, Args),
+    Details = Flags =/= [],
+    Dir = case Rest of
+              [] -> ".";
+              [OneDir] -> OneDir;
+              [FirstDir | _] -> FirstDir
           end,
     ok = file:set_cwd(Dir),
-    Details = os:getenv("usage_details") == "true",
     Name = package_name(),
     Build = "build/dev/erlang",
     [code:add_patha(D) || D <- filelib:wildcard(Build ++ "/*/ebin")],

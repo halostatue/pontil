@@ -1,4 +1,4 @@
-# pontil/core
+# Pontil/core
 
 [![Hex.pm][shield-hex]][hexpm] [![Hex Docs][shield-docs]][docs]
 [![Apache 2.0][shield-licence]][licence] ![JavaScript Compatible][shield-js]
@@ -34,18 +34,18 @@ pub fn main() {
 ## Function Portability and Output Mode
 
 All public functions are annotated as either `{portable}` or `{actions}`. The
-former are usable with any Gleam program while the latter assume that the Gleam
-program is being run in a GitHub Actions (or compatible) environment.
+former are usable with any Gleam program while the latter assume that the
+Gleam program is being run in a GitHub Actions (or compatible) environment.
 
-Portable logging functions (`notice`, etc.) will output in GitHub actions format
-_unless_ the output mode has changed. This can be managed with the new
+Portable logging functions (`notice`, etc.) will output in GitHub actions
+format _unless_ the output mode has changed. This can be managed with the new
 `set_output_mode` function and the constructors `action_mode` (the default,
-issues GitHub Actions commands), `plaintext_mode` (prefixed plaintext logging),
-and `ansi_mode` (ANSI coloured logging).
+issues GitHub Actions commands), `plaintext_mode` (prefixed plaintext
+logging), and `ansi_mode` (ANSI coloured logging).
 
 Some functions like `set_secret`, `export_variable`, and `add_path` have extra
-behaviour when running under GitHub Actions, but perform their normal operation
-otherwise.
+behaviour when running under GitHub Actions, but perform their normal
+operation otherwise.
 
 ```gleam
 import pontil/core

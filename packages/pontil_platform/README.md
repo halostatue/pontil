@@ -1,4 +1,4 @@
-# pontil/platform
+# Pontil/platform
 
 [![Hex.pm][shield-hex]][hexpm] [![Hex Docs][shield-docs]][docs]
 [![Apache 2.0][shield-licence]][licence] ![JavaScript Compatible][shield-js]
@@ -7,8 +7,8 @@
 Platform detection for Gleam, returning the runtime environment, operating
 system, and CPU architecture for Erlang and JavaScript targets. Originally a
 port of the core `platform` functionality from [actions/toolkit][gha-toolkit]
-(extracted from the preview release of [pontil][pontil]). Runtime detection was
-adapted from [DitherWither/platform][platform].
+(extracted from the preview release of [pontil][pontil]). Runtime detection
+was adapted from [DitherWither/platform][platform].
 
 ## Usage
 

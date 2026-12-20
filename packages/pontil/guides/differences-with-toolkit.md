@@ -1,11 +1,11 @@
 # Differences with @actions/toolkit
 
 Pontil is a port of GitHub's [actions/toolkit][toolkit] to Gleam, not a clone.
-It now incorporates functionality that makes it easier to run both under GitHub
-Actions runners and in other environments. This guide documents intentional
-differences in API design, naming, and behaviour.
+It now incorporates functionality that makes it easier to run both under
+GitHub Actions runners and in other environments. This guide documents
+intentional differences in API design, naming, and behaviour.
 
-## General Principles
+## General principles
 
 Gleam conventions win over strict compatibility for pontil, and if a Gleam
 library provides _most_ of the functionality of a GitHub Actions toolkit
@@ -17,8 +17,8 @@ GitHub Actions functionality required.
   rarely used, pontil defines two functions where the shorter name provides
   usable default values.
 
-- Gleam does not support exceptions, and pontil returns `Result(a, PontilError)`
-  when a known exception path is present.
+- Gleam does not support exceptions, and pontil returns
+  `Result(a, PontilError)` when a known exception path is present.
 
 - Deprecated functionality is not implemented. For `pontil/summary`, the
   deprecated function name `markdownSummary` has not been implemented.
@@ -62,8 +62,8 @@ GitHub Actions functionality required.
   ```
 
   Note that instead of `trim_whitespace` boolean, or `TrimInput` (required for
-  the default), we only require `PreserveInputSpaces` for the explicit _change_
-  from default behaviour.
+  the default), we only require `PreserveInputSpaces` for the explicit
+  _change_ from default behaviour.
 
 - When there are multiple parameters to a function, all parameters are tagged.
   This means that `pontil.export_variable` can be called as any of:
@@ -74,22 +74,25 @@ GitHub Actions functionality required.
   pontil.export_variable(value: "1", name: "MY_VAR")
   ```
 
-- Pontil chooses developer experience over strict Gleam practice or conformance
-  with the `actions/toolkit` interfaces.
+- Pontil chooses developer experience over strict Gleam practice or
+  conformance with the `actions/toolkit` interfaces.
 
   It is _unusual_ for a Gleam library to reexport functions and defined mapped
   from another Gleam library, but `pontil` reexports all of `pontil/core` so
   that the action developer experience is more consistent. Rather than writing
-  `core.debug` and `pontil.group_async`, both are called with `pontil.debug` and
-  `pontil.group_async`.
+  `core.debug` and `pontil.group_async`, both are called with `pontil.debug`
+  and `pontil.group_async`.
 
-  Conversely, summary table support is part of `@actions/core`, but is available
-  as [`pontil_summary`][pontil_summary] (`gleam add pontil_summary@1`).
+  Conversely, summary table support is part of `@actions/core`, but is
+  available as [`pontil_summary`][pontil_summary]
+  (`gleam add pontil_summary@1`).
 
-## pontil
+## Pontil
 
-The `pontil` module implements the functionality of `@actions/core` and a little
-more.
+The `pontil` module implements the functionality of `@actions/core` and a
+little more.
+
+<!-- rumdl-disable MD013 -->
 
 | `@actions/core`                     | `pontil`                                 |
 | ----------------------------------- | ---------------------------------------- |
@@ -124,6 +127,7 @@ more.
 | `toPlatformPath(path)`              | `to_platform_path(path)`                 |
 | `warning(message, properties?)`     | `warning(message)`                       |
 |                                     | `warning_annotation(msg:, props:)`       |
+<!-- rumdl-enable MD013 -->
 
 There are also some additions:
 
@@ -139,50 +143,52 @@ There are also some additions:
 - `set_secrets(values)` marks multiple values as secrets.
 
 - `mask_secrets(text)` replaces registered secrets with `***`. This is used
-  automatically by the pontil logging functions when using the plaintext or ANSI
-  output modes.
+  automatically by the pontil logging functions when using the plaintext or
+  ANSI output modes.
 
-- `register_process_handlers(exception, promise)`: Registers `uncaughtException`
-  and `unhandledRejection` handlers with custom callbacks.
+- `register_process_handlers(exception, promise)`: Registers
+  `uncaughtException` and `unhandledRejection` handlers with custom callbacks.
 
-- `register_default_process_handlers()`: Opinionated variant: wires handlers to
-  `pontil.set_failed`.
+- `register_default_process_handlers()`: Opinionated variant: wires handlers
+  to `pontil.set_failed`.
 
-- `describe_error(error)`: Converts a `PontilError` to a human-readable string.
+- `describe_error(error)`: Converts a `PontilError` to a human-readable
+  string.
 
 - `in_actions()` checks whether the action is running in a GitHub Actions
   runner.
 
-- `env_get_nonempty(name)` returns the value of an environment variable if it is
-  present and not an empty string.
+- `env_get_nonempty(name)` returns the value of an environment variable if it
+  is present and not an empty string.
 
-The addition of output mode support to `pontil` (`set_output_mode(mode)` and the
-constructors `action_mode`, `plaintext_mode`, and `ansi_mode`) has changed how
-the output functions work in positive ways.
+The addition of output mode support to `pontil` (`set_output_mode(mode)` and
+the constructors `action_mode`, `plaintext_mode`, and `ansi_mode`) has changed
+how the output functions work in positive ways.
 
-Platform detection (`core.platform.*`) and job summary support (`core.summary`)
-are separate packages, [`pontil_platform`][pontil_platform]
+Platform detection (`core.platform.*`) and job summary support
+(`core.summary`) are separate packages, [`pontil_platform`][pontil_platform]
 (`gleam add pontil_platform@1`) and [`pontil_summary`][pontil_summary]
 (`gleam add pontil_summary@1`).
 
 Portions of `actions/github` have been ported as `pontil_context`.
 
-## Packages with Gleam Alternatives
+## Packages with gleam alternatives
 
 The following GitHub Actions toolkit packages will not be ported because there
 are suitable Gleam alternatives.
 
-- `action/glob`: Use [`globlin`][globlin] instead. The functionality differs and
-  `globlin` has no support for Windows. Most of these can be added to `globlin`.
+- `action/glob`: Use [`globlin`][globlin] instead. The functionality differs
+  and `globlin` has no support for Windows. Most of these can be added to
+  `globlin`.
 
 - `action/exec`: Use [`shellout`][shellout] instead. `shellout` is heavily
-  limited compared to `action/exec` because it's purely synchronous operations,
-  but there is no need to implement all of the FFI that would be required for
-  async `action/exec` at this point.
+  limited compared to `action/exec` because it's purely synchronous
+  operations, but there is no need to implement all of the FFI that would be
+  required for async `action/exec` at this point.
 
 - `action/io`: Use [`simplifile`][simplifile] or [`fio`][fio] instead.
 
-## Packages Not Yet Ported
+## Packages not yet ported
 
 - `action/artifact`
 - `action/attest`
