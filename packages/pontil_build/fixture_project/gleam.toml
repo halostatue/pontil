@@ -1,0 +1,17 @@
+# Fixture project for pontil_build end-to-end build tests. It lives outside
+# test/ because Gleam would compile its modules as pontil_build test modules.
+# Tests copy this directory under build/ before building it.
+name = "fixture_action"
+version = "1.0.0"
+target = "javascript"
+
+[tools.pontil_build]
+minify = false
+
+[tools.pontil_build.bundle.main]
+
+[tools.pontil_build.bundle.pre]
+
+[tools.pontil_build.bundle.post]
+entry = "fixture_action/post.gleam"
+outfile = "post.cjs"

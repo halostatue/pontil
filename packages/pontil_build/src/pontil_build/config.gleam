@@ -1,22 +1,28 @@
-//// Configuration for pontil_build, parsed from `gleam.toml`.
+//// Configuration for `pontil_build`, parsed from `gleam.toml`.
 ////
-//// All bundle configuration lives under `[tools.pontil_build.bundle]`.
+//// Project-level settings live under `[tools.pontil_build]`. Each GitHub
+//// Actions life-cycle hook is a target table under
+//// `[tools.pontil_build.bundle]`: `main`, `pre`, and `post`. `main` is always
+//// built; without a `[tools.pontil_build.bundle.main]` table it uses the
+//// defaults.
 
+import filepath
 import gleam/bool
-import gleam/dict
+import gleam/dict.{type Dict}
 import gleam/io
 import gleam/list
 import gleam/result
 import pontil_build/error.{type BuildError}
+import pontil_build/internal/check
 import simplifile
-import tom
+import tom.{type Toml}
 
 /// The default esbuild version
-pub const default_esbuild_version = "0.28.0"
+pub const default_esbuild_version = "0.28.2"
 
 /// Optional checks to run during configuration parsing.
 pub type Check {
-  /// Warn if pontil_build is in [dependencies] instead of [dev_dependencies].
+  /// Warn if `pontil_build` is in `[dependencies]` instead of `[dev_dependencies]`.
   CheckDependencyPlacement
 }
 
@@ -41,46 +47,89 @@ pub type Analyze {
   AnalyzeVerbose
 }
 
-/// Bundle configuration parsed from gleam.toml.
-pub type BundleConfig {
-  BundleConfig(
+/// A GitHub Actions life-cycle hook (`runs.pre`, `runs.main`, or `runs.post`).
+pub type Hook {
+  Pre
+  Main
+  Post
+}
+
+/// Project configuration parsed from `gleam.toml`.
+pub type Config {
+  Config(
     /// Project name from gleam.toml `name` field.
     project_name: String,
-    /// Entry point gleam file, relative to src/. Default: {name}.gleam
-    entry: String,
-    /// Output directory. Default: "dist"
-    outdir: String,
-    /// Output filename override. Default: {name}.cjs
-    outfile: String,
+    /// esbuild version to download. Default: "0.28.2"
+    esbuild_version: String,
     /// Auto-download esbuild if missing. Default: True
     autoinstall: Bool,
-    /// esbuild version to download. Default: "0.28.0"
-    esbuild_version: String,
-    /// Minification settings. Default: MinifyAll
-    minify: Minify,
-    /// Analysis output. Default: AnalyzeOff
-    analyze: Analyze,
+    /// Output directory. Default: "dist"
+    outdir: String,
     /// Legal comments handling. Default: "external"
     legal_comments: String,
+    /// Targets in hook order (`pre`, `main`, `post`). `main` is always present.
+    targets: List(Target),
+  )
+}
+
+/// One bundle, built from one entry module.
+pub type Target {
+  Target(
+    /// The life-cycle hook this target is for.
+    hook: Hook,
+    /// Entry Gleam file, relative to `src/`. Default: `{name}.gleam` for `main`
+    /// and `{name}_{hook}.gleam` for `pre` and `post`.
+    entry: String,
+    /// Output filename, written to `outdir`. Default: `{name}.cjs` for `main`
+    /// and `{name}.{hook}.cjs` for `pre` and `post`.
+    outfile: String,
+    /// Minification settings. Default: the project `minify` setting, or
+    /// MinifyAll.
+    minify: Minify,
+    /// Analysis output. Default: the project `analyze` setting, or AnalyzeOff.
+    analyze: Analyze,
     /// Extra raw esbuild flags. Default: []
     raw: List(String),
   )
 }
 
-/// Read and parse bundle configuration from `gleam.toml`.
-pub fn read(checks: List(Check)) -> Result(BundleConfig, BuildError) {
+/// Read and parse configuration from `gleam.toml` in the project `root`.
+///
+/// The read fails if any target's `entry` file does not exist in `src/`.
+pub fn read(
+  root root: String,
+  checks checks: List(Check),
+) -> Result(Config, BuildError) {
+  let path = filepath.join(root, "gleam.toml")
+
   use content <- result.try(
-    simplifile.read("gleam.toml")
-    |> result.replace_error(error.ConfigFileError("Could not read gleam.toml")),
+    simplifile.read(path)
+    |> result.map_error(error.ConfigFileError(path, _)),
   )
-  parse(content:, checks:)
+  use config <- result.try(parse(content:, checks:))
+
+  let missing =
+    list.filter_map(config.targets, fn(target) {
+      let entry = filepath.join(filepath.join(root, "src"), target.entry)
+      case simplifile.is_file(entry) {
+        Ok(True) -> Error(Nil)
+        _ ->
+          Ok(error.MissingEntry(hook_name(target.hook), "src/" <> target.entry))
+      }
+    })
+
+  case missing {
+    [] -> Ok(config)
+    issues -> Error(error.ConfigInvalid(issues))
+  }
 }
 
-/// Parse bundle configuration from a TOML string.
+/// Parse configuration from a TOML string. Every configuration problem is
+/// reported in one `ConfigInvalid` error.
 pub fn parse(
   content content: String,
   checks checks: List(Check),
-) -> Result(BundleConfig, BuildError) {
+) -> Result(Config, BuildError) {
   use doc <- result.try(
     tom.parse(content)
     |> result.map_error(error.ConfigParseError),
@@ -93,56 +142,50 @@ pub fn parse(
     |> result.replace_error(error.ConfigMissingName),
   )
 
-  let entry =
-    tom.get_string(doc, ["tools", "pontil_build", "bundle", "entry"])
-    |> result.unwrap(name <> ".gleam")
+  use Nil <- result.map(check.document(doc, name))
 
-  let outdir =
-    tom.get_string(doc, ["tools", "pontil_build", "bundle", "outdir"])
-    |> result.unwrap("dist")
+  let project =
+    tom.get_table(doc, ["tools", "pontil_build"])
+    |> result.unwrap(dict.new())
 
-  let outfile =
-    tom.get_string(doc, ["tools", "pontil_build", "bundle", "outfile"])
-    |> result.unwrap(name <> ".cjs")
+  let bundle =
+    tom.get_table(project, ["bundle"])
+    |> result.unwrap(dict.new())
 
-  let autoinstall =
-    tom.get_bool(doc, ["tools", "pontil_build", "bundle", "autoinstall"])
-    |> result.unwrap(True)
+  let minify = parse_minify(project, MinifyAll)
+  let analyze = parse_analyze(project, AnalyzeOff)
 
-  let esbuild_version =
-    tom.get_string(doc, ["tools", "pontil_build", "bundle", "esbuild_version"])
-    |> result.unwrap(default_esbuild_version)
-
-  let minify = parse_minify(doc)
-
-  let analyze = parse_analyze(doc)
-
-  let legal_comments =
-    tom.get_string(doc, ["tools", "pontil_build", "bundle", "legal_comments"])
-    |> result.unwrap("external")
-
-  let raw =
-    tom.get_array(doc, ["tools", "pontil_build", "bundle", "raw"])
-    |> result.unwrap([])
-    |> list.filter_map(fn(v) {
-      case v {
-        tom.String(s) -> Ok(s)
-        _ -> Error(Nil)
+  let targets =
+    list.filter_map([Pre, Main, Post], fn(hook) {
+      let table = tom.get_table(bundle, [hook_name(hook)])
+      case hook {
+        Main -> Ok(result.unwrap(table, dict.new()))
+        Pre | Post -> result.replace_error(table, Nil)
       }
+      |> result.map(target(_, hook, name, minify, analyze))
     })
 
-  Ok(BundleConfig(
+  Config(
     project_name: name,
-    entry: entry,
-    outdir: outdir,
-    outfile: outfile,
-    autoinstall: autoinstall,
-    esbuild_version: esbuild_version,
-    minify: minify,
-    analyze: analyze,
-    legal_comments: legal_comments,
-    raw: raw,
-  ))
+    esbuild_version: get_string(
+      project,
+      "esbuild_version",
+      default_esbuild_version,
+    ),
+    autoinstall: tom.get_bool(project, ["autoinstall"]) |> result.unwrap(True),
+    outdir: get_string(project, "outdir", "dist"),
+    legal_comments: get_string(project, "legal_comments", "external"),
+    targets:,
+  )
+}
+
+/// The configuration name of a hook: `pre`, `main`, or `post`.
+pub fn hook_name(hook: Hook) -> String {
+  case hook {
+    Pre -> "pre"
+    Main -> "main"
+    Post -> "post"
+  }
 }
 
 /// Convert minify config to esbuild CLI flags.
@@ -163,7 +206,7 @@ pub fn analyze_flags(analyze: Analyze) -> List(String) {
   }
 }
 
-/// Convert legal_comments config to esbuild CLI flag.
+/// Convert `legal_comments` config to esbuild CLI flag.
 pub fn legal_comments_flag(value: String) -> List(String) {
   case value {
     "eof" -> []
@@ -171,63 +214,69 @@ pub fn legal_comments_flag(value: String) -> List(String) {
   }
 }
 
-fn parse_minify(doc: dict.Dict(String, tom.Toml)) -> Minify {
-  let path = ["tools", "pontil_build", "bundle", "minify"]
+fn target(
+  table: Dict(String, Toml),
+  hook: Hook,
+  project_name: String,
+  minify: Minify,
+  analyze: Analyze,
+) -> Target {
+  let key = hook_name(hook)
 
-  case tom.get_bool(doc, path) {
-    Ok(True) -> MinifyAll
-    Ok(False) -> MinifyNone
-    _ -> parse_minify_flags(doc, path)
-  }
+  Target(
+    hook:,
+    entry: get_string(table, "entry", check.default_entry(project_name, key)),
+    outfile: get_string(
+      table,
+      "outfile",
+      check.default_outfile(project_name, key),
+    ),
+    minify: parse_minify(table, minify),
+    analyze: parse_analyze(table, analyze),
+    raw: tom.get_array(table, ["raw"])
+      |> result.unwrap([])
+      |> list.filter_map(tom.as_string),
+  )
 }
 
-fn parse_minify_flags(
-  doc: dict.Dict(String, tom.Toml),
-  path: List(String),
-) -> Minify {
-  let filter = fn(v) {
-    case v {
-      tom.String(s) ->
-        case s {
-          "whitespace" | "syntax" | "identifiers" -> Ok(s)
-          _ -> Error(Nil)
-        }
-      _ -> Error(Nil)
-    }
-  }
+fn get_string(
+  table: Dict(String, Toml),
+  key: String,
+  default: String,
+) -> String {
+  tom.get_string(table, [key]) |> result.unwrap(default)
+}
 
-  case tom.get_array(doc, path) {
-    Ok(values) ->
-      case list.filter_map(values, filter) {
+fn parse_minify(table: Dict(String, Toml), default: Minify) -> Minify {
+  case tom.get_bool(table, ["minify"]), tom.get_array(table, ["minify"]) {
+    Ok(True), _ -> MinifyAll
+    Ok(False), _ -> MinifyNone
+    _, Ok(values) ->
+      case list.filter_map(values, tom.as_string) {
         [] -> MinifyNone
         values -> MinifySelected(options: values)
       }
-    _ -> MinifyAll
+    _, _ -> default
   }
 }
 
-fn parse_analyze(doc: dict.Dict(String, tom.Toml)) -> Analyze {
-  let path = ["tools", "pontil_build", "bundle", "analyze"]
-
-  case tom.get_bool(doc, path) {
-    Ok(True) -> AnalyzeOn
-    Ok(False) -> AnalyzeOff
-    _ ->
-      case tom.get_string(doc, path) {
-        Ok("verbose") -> AnalyzeVerbose
-        _ -> AnalyzeOff
-      }
+fn parse_analyze(table: Dict(String, Toml), default: Analyze) -> Analyze {
+  case tom.get_bool(table, ["analyze"]), tom.get_string(table, ["analyze"]) {
+    Ok(True), _ -> AnalyzeOn
+    Ok(False), _ -> AnalyzeOff
+    _, Ok("verbose") -> AnalyzeVerbose
+    _, _ -> default
   }
 }
 
-fn run_checks(checks: List(Check), doc: dict.Dict(String, tom.Toml)) -> Nil {
+fn run_checks(checks: List(Check), doc: Dict(String, Toml)) -> Nil {
   case list.unique(checks) {
     [] -> Nil
     [CheckDependencyPlacement, ..] -> check_dependency_placement(doc)
   }
 }
 
-fn check_dependency_placement(doc: dict.Dict(String, tom.Toml)) -> Nil {
+fn check_dependency_placement(doc: Dict(String, Toml)) -> Nil {
   let deps =
     tom.get_table(doc, ["dependencies"])
     |> result.unwrap(or: dict.new())
