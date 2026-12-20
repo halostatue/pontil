@@ -1,8 +1,17 @@
+[files]
+extend-exclude = [
+  "packages/pontil_build/test/pontil_build/internal/suggest_test.gleam",
+  "packages/pontil_build/test/pontil_build_test.gleam",
+  "packages/pontil_build/test/pontil_build/migrate_test.gleam",
+  "packages/pontil_build/test/pontil_build/error_test.gleam",
+  "packages/pontil_build/test/pontil_build/config_test.gleam",
+]
+
 [default]
 extend-ignore-re = [
   # Ignore lines that end with `# spellchecker:disable-line`
   "(?Rm)^.*(#|//)\\s*spellchecker:disable-line$",
-  # Ignore the line after `# spellchecker:ignore-next-line`:
+  # Ignore the line after `# spellchecker:ignore-next-line`
   "(#|//)\\s*spellchecker:ignore-next-line\\n.*",
   # Ignore blocks between `# spellchecker:off` and `# spellchecker:on`
   "(?s)(#|//)\\s*spellchecker:off.*?\\n\\s*(#|//)\\s*spellchecker:on",

@@ -1,421 +1,239 @@
+import gleam/erlang/process
 import gleam/list
+import gleam/option.{None, Some}
 import gleam/string
 import gleeunit
-import pontil_build/config.{
-  type BundleConfig, AnalyzeOff, AnalyzeOn, AnalyzeVerbose, BundleConfig,
-  MinifyAll, MinifyNone, MinifySelected,
-}
+import pontil_build
+import pontil_build/config
 import pontil_build/error
 import pontil_build/esbuild
+import shellout
+import simplifile
 import take
-import tom
 
 pub fn main() {
   gleeunit.main()
 }
 
-pub fn parse_defaults_test() {
-  let toml = "name = \"my_action\"\nversion = \"1.0.0\"\n"
-
-  let assert Ok(cfg) = config.parse(toml, [])
-
-  assert "my_action" == cfg.project_name
-  assert "my_action.gleam" == cfg.entry
-  assert "dist" == cfg.outdir
-  assert "my_action.cjs" == cfg.outfile
-  assert True == cfg.autoinstall
-  assert "0.28.0" == cfg.esbuild_version
-  assert MinifyAll == cfg.minify
-  assert AnalyzeOff == cfg.analyze
-  assert "external" == cfg.legal_comments
-  assert [] == cfg.raw
+pub fn parse_command_test() {
+  assert Ok(pontil_build.Build) == pontil_build.parse_command([])
+  assert Ok(pontil_build.Build) == pontil_build.parse_command(["build"])
+  assert Ok(pontil_build.Install) == pontil_build.parse_command(["install"])
+  assert Ok(pontil_build.Check) == pontil_build.parse_command(["check"])
+  assert Ok(pontil_build.Help) == pontil_build.parse_command(["help"])
+  assert Ok(pontil_build.Help) == pontil_build.parse_command(["--help"])
+  assert Ok(pontil_build.Migrate(dry_run: False))
+    == pontil_build.parse_command(["migrate"])
+  assert Ok(pontil_build.Migrate(dry_run: True))
+    == pontil_build.parse_command(["migrate", "--dry-run"])
 }
 
-pub fn parse_custom_entry_test() {
-  let toml =
-    "name = \"my_action\"\n[tools.pontil_build.bundle]\nentry = \"cli.gleam\"\n"
-
-  let assert Ok(cfg) = config.parse(toml, [])
-  assert "cli.gleam" == cfg.entry
+pub fn parse_command_errors_test() {
+  assert Error(error.UnknownCommand("buld", Some("build")))
+    == pontil_build.parse_command(["buld"])
+  assert Error(error.UnknownCommand("--minify", None))
+    == pontil_build.parse_command(["--minify"])
+  assert Error(error.UnexpectedArgument("build", "extra"))
+    == pontil_build.parse_command(["build", "extra"])
+  assert Error(error.UnexpectedArgument("migrate", "--force"))
+    == pontil_build.parse_command(["migrate", "--force"])
+  assert Error(error.UnexpectedArgument("migrate", "extra"))
+    == pontil_build.parse_command(["migrate", "--dry-run", "extra"])
+  assert Error(error.UnexpectedArgument("--help", "x"))
+    == pontil_build.parse_command(["--help", "x"])
 }
 
-pub fn parse_custom_outdir_test() {
-  let toml =
-    "name = \"my_action\"\n[tools.pontil_build.bundle]\noutdir = \"build/out\"\n"
-
-  let assert Ok(cfg) = config.parse(toml, [])
-  assert "build/out" == cfg.outdir
+pub fn run_help_test() {
+  let #(result, stdout) = take.with_stdout(fn() { pontil_build.run(["help"]) })
+  assert Ok(Nil) == result
+  assert True == string.contains(stdout, "Usage: gleam run -m pontil_build")
+  assert True == string.contains(stdout, "migrate --dry-run")
 }
 
-pub fn parse_custom_outfile_test() {
-  let toml =
-    "name = \"my_action\"\n[tools.pontil_build.bundle]\noutfile = \"index.cjs\"\n"
-
-  let assert Ok(cfg) = config.parse(toml, [])
-  assert "index.cjs" == cfg.outfile
+pub fn run_unknown_command_test() {
+  assert Error(error.UnknownCommand("chekc", Some("check")))
+    == pontil_build.run(["chekc"])
 }
 
-pub fn parse_minify_false_test() {
-  let toml =
-    "name = \"my_action\"\n[tools.pontil_build.bundle]\nminify = false\n"
-
-  let assert Ok(cfg) = config.parse(toml, [])
-  assert MinifyNone == cfg.minify
+// These run against pontil_build's own gleam.toml, which has no
+// pontil_build configuration.
+pub fn run_check_test() {
+  let #(result, stdout) = take.with_stdout(fn() { pontil_build.run(["check"]) })
+  assert Ok(Nil) == result
+  assert "Configuration is valid.\n" == stdout
 }
 
-pub fn parse_minify_true_test() {
-  let toml =
-    "name = \"my_action\"\n[tools.pontil_build.bundle]\nminify = true\n"
-
-  let assert Ok(cfg) = config.parse(toml, [])
-  assert MinifyAll == cfg.minify
+pub fn run_migrate_dry_run_unchanged_test() {
+  let #(result, stdout) =
+    take.with_stdout(fn() { pontil_build.run(["migrate", "--dry-run"]) })
+  assert Ok(Nil) == result
+  assert "gleam.toml does not need migration.\n" == stdout
 }
 
-pub fn parse_minify_array_test() {
-  let toml =
-    "name = \"my_action\"\n[tools.pontil_build.bundle]\nminify = [\"whitespace\", \"syntax\"]\n"
+pub fn build_without_esbuild_test() {
+  let assert Ok(cfg) =
+    config.parse(
+      "name = \"a\"\n[tools.pontil_build]\nautoinstall = false\n",
+      [],
+    )
 
-  let assert Ok(cfg) = config.parse(toml, [])
-  assert MinifySelected(["whitespace", "syntax"]) == cfg.minify
+  let settings =
+    pontil_build.configure()
+    |> pontil_build.project_root("build/test-tmp/no-project")
+    |> pontil_build.esbuild_directory("build/test-tmp/no-esbuild")
+
+  assert Error(error.EsbuildNotInstalled)
+    == pontil_build.dispatch_build(settings, cfg)
 }
 
-pub fn parse_minify_array_filters_invalid_test() {
-  let toml =
-    "name = \"my_action\"\n[tools.pontil_build.bundle]\nminify = [\"whitespace\", \"bogus\"]\n"
+// The tests below build `fixture_project` end to end. They need the
+// `gleam` binary and download esbuild into build/dev/bin if the configured
+// version is not already there.
 
-  let assert Ok(cfg) = config.parse(toml, [])
-  assert MinifySelected(["whitespace"]) == cfg.minify
+pub fn fixture_project_builds_all_targets_test() {
+  let root = fixture("all-targets")
+  let #(result, stdout, _) = build_fixture(root)
+  assert Ok(Nil) == result
+
+  let assert Ok(main) = simplifile.read(root <> "/dist/fixture_action.cjs")
+  let assert Ok(pre) = simplifile.read(root <> "/dist/fixture_action.pre.cjs")
+  let assert Ok(post) = simplifile.read(root <> "/dist/post.cjs")
+  assert True == string.contains(main, "fixture main ran")
+  assert True == string.contains(pre, "fixture pre ran")
+  assert True == string.contains(post, "fixture post ran")
+  assert False == string.contains(main, "fixture pre ran")
+
+  // Output is printed in hook order after all targets finish.
+  let commands =
+    stdout
+    |> string.split("\n")
+    |> list.filter(string.starts_with(_, "$ "))
+    |> list.map(fn(line) {
+      case string.split_once(line, "/gleam.") {
+        Ok(#(_, rest)) -> string.slice(rest, 0, 4)
+        Error(Nil) -> line
+      }
+    })
+  assert ["pre.", "main", "post"] == commands
 }
 
-pub fn parse_analyze_true_test() {
-  let toml =
-    "name = \"my_action\"\n[tools.pontil_build.bundle]\nanalyze = true\n"
+pub fn fixture_project_legal_comments_test() {
+  let root = fixture("legal-comments")
+  let #(result, _, _) = build_fixture(root)
+  assert Ok(Nil) == result
 
-  let assert Ok(cfg) = config.parse(toml, [])
-  assert AnalyzeOn == cfg.analyze
+  let assert Ok(legal) =
+    simplifile.read(root <> "/dist/fixture_action.cjs.LEGAL.txt")
+  assert True == string.contains(legal, "Fixture legal comment")
+
+  // esbuild does not write a `.LEGAL.txt` file for a bundle without
+  // legal comments, which is why the build does not require one.
+  assert Ok(False) == simplifile.is_file(root <> "/dist/post.cjs.LEGAL.txt")
 }
 
-pub fn parse_analyze_verbose_test() {
-  let toml =
-    "name = \"my_action\"\n[tools.pontil_build.bundle]\nanalyze = \"verbose\"\n"
+pub fn fixture_project_rebuild_has_no_stale_warning_test() {
+  let root = fixture("rebuild")
+  let #(first, _, _) = build_fixture(root)
+  assert Ok(Nil) == first
 
-  let assert Ok(cfg) = config.parse(toml, [])
-  assert AnalyzeVerbose == cfg.analyze
+  // Wait past the one-second `mtime` resolution so an output that esbuild
+  // did not rewrite would look stale.
+  process.sleep(1100)
+
+  let #(second, _, stderr) = build(root)
+  assert Ok(Nil) == second
+  assert False == string.contains(stderr, "did not write")
 }
 
-pub fn parse_autoinstall_false_test() {
-  let toml =
-    "name = \"my_action\"\n[tools.pontil_build.bundle]\nautoinstall = false\n"
+pub fn fixture_project_stale_file_warning_test() {
+  let root = fixture("stale")
+  let assert Ok(_) = simplifile.create_directory_all(root <> "/dist")
+  let assert Ok(_) = simplifile.write("old", to: root <> "/dist/old.cjs")
+  process.sleep(1100)
 
-  let assert Ok(cfg) = config.parse(toml, [])
-  assert False == cfg.autoinstall
-}
-
-pub fn parse_esbuild_version_test() {
-  let toml =
-    "name = \"my_action\"\n[tools.pontil_build.bundle]\nesbuild_version = \"0.28.0\"\n"
-
-  let assert Ok(cfg) = config.parse(toml, [])
-  assert "0.28.0" == cfg.esbuild_version
-}
-
-pub fn parse_legal_comments_test() {
-  let toml =
-    "name = \"my_action\"\n[tools.pontil_build.bundle]\nlegal_comments = \"none\"\n"
-
-  let assert Ok(cfg) = config.parse(toml, [])
-  assert "none" == cfg.legal_comments
-}
-
-pub fn parse_raw_flags_test() {
-  let toml =
-    "name = \"my_action\"\n[tools.pontil_build.bundle]\nraw = [\"--log-level=warning\", \"--drop:debugger\"]\n"
-
-  let assert Ok(cfg) = config.parse(toml, [])
-  assert ["--log-level=warning", "--drop:debugger"] == cfg.raw
-}
-
-pub fn parse_missing_name_test() {
-  let toml = "version = \"1.0.0\"\n"
-  let assert Error(error.ConfigMissingName) = config.parse(toml, [])
-}
-
-pub fn parse_invalid_toml_test() {
-  let toml = "this is not valid toml {{{"
-  let assert Error(error.ConfigParseError(_)) = config.parse(toml, [])
-}
-
-pub fn minify_flags_all_test() {
-  assert ["--minify"] == config.minify_flags(MinifyAll)
-}
-
-pub fn minify_flags_none_test() {
-  assert [] == config.minify_flags(MinifyNone)
-}
-
-pub fn minify_flags_selected_test() {
-  assert ["--minify-whitespace", "--minify-identifiers"]
-    == config.minify_flags(MinifySelected(["whitespace", "identifiers"]))
-}
-
-pub fn analyze_flags_off_test() {
-  assert [] == config.analyze_flags(AnalyzeOff)
-}
-
-pub fn analyze_flags_on_test() {
-  assert ["--analyze"] == config.analyze_flags(AnalyzeOn)
-}
-
-pub fn analyze_flags_verbose_test() {
-  assert ["--analyze=verbose"] == config.analyze_flags(AnalyzeVerbose)
-}
-
-pub fn legal_comments_flag_eof_test() {
-  assert [] == config.legal_comments_flag("eof")
-}
-
-pub fn legal_comments_flag_external_test() {
-  assert ["--legal-comments=external"] == config.legal_comments_flag("external")
-}
-
-pub fn legal_comments_flag_none_test() {
-  assert ["--legal-comments=none"] == config.legal_comments_flag("none")
-}
-
-pub fn parse_full_config_test() {
-  let toml =
-    "
-name = \"my_action\"
-version = \"1.0.0\"
-
-[tools.pontil_build.bundle]
-entry = \"cli.gleam\"
-outdir = \"output\"
-outfile = \"bundle.cjs\"
-autoinstall = false
-esbuild_version = \"0.28.0\"
-minify = [\"syntax\"]
-analyze = \"verbose\"
-legal_comments = \"none\"
-raw = [\"--log-level=error\"]
-"
-
-  let assert Ok(cfg) = config.parse(toml, [])
-
-  assert "my_action" == cfg.project_name
-  assert "cli.gleam" == cfg.entry
-  assert "output" == cfg.outdir
-  assert "bundle.cjs" == cfg.outfile
-  assert False == cfg.autoinstall
-  assert "0.28.0" == cfg.esbuild_version
-  assert MinifySelected(["syntax"]) == cfg.minify
-  assert AnalyzeVerbose == cfg.analyze
-  assert "none" == cfg.legal_comments
-  assert ["--log-level=error"] == cfg.raw
-}
-
-// -- error.describe_error tests (config) --
-
-pub fn describe_error_config_file_test() {
-  assert "boom" == error.describe_error(error.ConfigFileError("boom"))
-}
-
-pub fn describe_error_config_parse_test() {
-  assert "Failed to parse gleam.toml"
-    == error.describe_error(
-      error.ConfigParseError(tom.Unexpected(got: "x", expected: "y")),
+  let #(result, _, stderr) = build_fixture(root)
+  assert Ok(Nil) == result
+  assert True
+    == string.contains(
+      stderr,
+      "Warning: dist contains files that this build did not write.",
     )
 }
 
-pub fn describe_error_config_missing_name_test() {
-  assert "gleam.toml is missing the 'name' field"
-    == error.describe_error(error.ConfigMissingName)
+pub fn fixture_project_esbuild_failure_test() {
+  let root = fixture("failure")
+  let assert Ok(_) = gleam_build(root)
+  let assert Ok(_) =
+    simplifile.delete(
+      root <> "/build/dev/javascript/fixture_action/fixture_action_pre.mjs",
+    )
+
+  let #(result, _, stderr) = build(root)
+  assert Error(error.EsbuildFailed(["pre"])) == result
+  assert True == string.contains(stderr, "esbuild exited with status")
 }
 
-// -- esbuild.build_args tests --
+pub fn fixture_project_version_mismatch_test() {
+  let root = fixture("version-mismatch")
+  let #(result, _, _) = build_fixture(root)
+  assert Ok(Nil) == result
 
-fn default_config() -> BundleConfig {
-  BundleConfig(
-    project_name: "my_action",
-    entry: "my_action.gleam",
-    outdir: "dist",
-    outfile: "my_action.cjs",
-    autoinstall: True,
-    esbuild_version: "0.28.0",
-    minify: MinifyAll,
-    analyze: AnalyzeOff,
-    legal_comments: "external",
-    raw: [],
+  let assert Ok(cfg) = config.read(root:, checks: [])
+  let cfg = config.Config(..cfg, esbuild_version: "0.0.1", autoinstall: False)
+  assert Error(error.EsbuildVersionMismatch(
+      installed: config.default_esbuild_version,
+      expected: "0.0.1",
+    ))
+    == pontil_build.dispatch_build(settings(root), cfg)
+}
+
+pub fn fixture_project_install_is_idempotent_test() {
+  let root = fixture("install")
+  let #(result, _, _) = build_fixture(root)
+  assert Ok(Nil) == result
+
+  let assert Ok(cfg) = config.read(root:, checks: [])
+  let #(installed, stdout) =
+    take.with_stdout(fn() { pontil_build.dispatch_install(settings(root), cfg) })
+  assert Ok(Nil) == installed
+  assert True == string.contains(stdout, "is already installed")
+}
+
+fn fixture(name: String) -> String {
+  let root = "build/fixture-tests/" <> name
+  let assert Ok(_) = simplifile.delete_all([root])
+  let assert Ok(_) = simplifile.create_directory_all(root)
+  let assert Ok(_) = simplifile.copy_directory("fixture_project", root)
+  root
+}
+
+fn build_fixture(
+  root: String,
+) -> #(Result(Nil, error.BuildError), String, String) {
+  let assert Ok(_) = gleam_build(root)
+  build(root)
+}
+
+fn build(root: String) -> #(Result(Nil, error.BuildError), String, String) {
+  let assert Ok(cfg) = config.read(root:, checks: [])
+  let #(#(result, stdout), stderr) =
+    take.with_stderr(fn() {
+      take.with_stdout(fn() { pontil_build.dispatch_build(settings(root), cfg) })
+    })
+  #(result, stdout, stderr)
+}
+
+fn gleam_build(root: String) -> Result(String, #(Int, String)) {
+  shellout.command(
+    run: "gleam",
+    with: ["build", "--target", "javascript"],
+    in: root,
+    opt: [],
   )
 }
 
-pub fn build_args_defaults_test() {
-  let args = esbuild.build_args(default_config())
-
-  assert [
-      "./build/dev/javascript/my_action/gleam.main.mjs",
-      "--bundle",
-      "--format=cjs",
-      "--platform=node",
-      "--target=esnext",
-      "--outfile=dist/my_action.cjs",
-      "--minify",
-      "--legal-comments=external",
-    ]
-    == args
-}
-
-pub fn build_args_no_minify_test() {
-  let args =
-    esbuild.build_args(BundleConfig(..default_config(), minify: MinifyNone))
-
-  assert False == list.contains(args, "--minify")
-}
-
-pub fn build_args_granular_minify_test() {
-  let args =
-    esbuild.build_args(
-      BundleConfig(
-        ..default_config(),
-        minify: MinifySelected(["whitespace", "syntax"]),
-      ),
-    )
-
-  assert False == list.contains(args, "--minify")
-  assert True == list.contains(args, "--minify-whitespace")
-  assert True == list.contains(args, "--minify-syntax")
-}
-
-pub fn build_args_analyze_on_test() {
-  let args =
-    esbuild.build_args(BundleConfig(..default_config(), analyze: AnalyzeOn))
-
-  assert True == list.contains(args, "--analyze")
-}
-
-pub fn build_args_analyze_verbose_test() {
-  let args =
-    esbuild.build_args(
-      BundleConfig(..default_config(), analyze: AnalyzeVerbose),
-    )
-
-  assert True == list.contains(args, "--analyze=verbose")
-}
-
-pub fn build_args_legal_comments_eof_test() {
-  let args =
-    esbuild.build_args(BundleConfig(..default_config(), legal_comments: "eof"))
-
-  assert False
-    == list.any(args, fn(a) {
-      case a {
-        "--legal-comments=" <> _ -> True
-        _ -> False
-      }
-    })
-}
-
-pub fn build_args_custom_outfile_test() {
-  let args =
-    esbuild.build_args(
-      BundleConfig(..default_config(), outdir: "output", outfile: "index.cjs"),
-    )
-
-  assert True == list.contains(args, "--outfile=output/index.cjs")
-}
-
-pub fn build_args_raw_flags_test() {
-  let args =
-    esbuild.build_args(
-      BundleConfig(..default_config(), raw: [
-        "--log-level=warning",
-        "--drop:debugger",
-      ]),
-    )
-
-  assert True == list.contains(args, "--log-level=warning")
-  assert True == list.contains(args, "--drop:debugger")
-}
-
-// -- error.describe_error tests (esbuild) --
-
-pub fn describe_error_unsupported_platform_test() {
-  assert "No esbuild binary available for haiku-m68k"
-    == error.describe_error(error.UnsupportedPlatform(os: "haiku", arch: "m68k"))
-}
-
-pub fn describe_error_not_installed_test() {
-  assert True
-    == string.contains(
-      error.describe_error(error.EsbuildNotInstalled),
-      "not installed",
-    )
-}
-
-pub fn describe_error_execution_failed_test() {
-  assert "esbuild failed: segfault"
-    == error.describe_error(error.EsbuildExecutionFailed("segfault"))
-}
-
-// -- esbuild platform/exe tests --
-
-pub fn platform_package_name_succeeds_test() {
-  let assert Ok(_) = esbuild.platform_package_name()
-}
-
-pub fn exe_name_test() {
-  assert "esbuild" == esbuild.exe_name()
-}
-
-pub fn exe_path_test() {
-  assert True == string.contains(esbuild.exe_path(), "esbuild")
-}
-
-// -- esbuild.js_build_dir tests --
-
-pub fn js_build_dir_defaults_to_dev_test() {
-  assert "./build/dev/javascript/my_action" == esbuild.js_build_dir("my_action")
-}
-
-// -- config dependency placement check tests --
-
-pub fn parse_with_check_in_dependencies_warns_test() {
-  let toml =
-    "
-name = \"my_action\"
-[dependencies]
-pontil_build = \">= 1.0.0\"
-"
-  let #(result, stderr) =
-    take.with_stderr(fn() {
-      config.parse(toml, [config.CheckDependencyPlacement])
-    })
-  let assert Ok(_) = result
-  assert True == string.contains(stderr, "pontil_build")
-  assert True == string.contains(stderr, "[dev_dependencies]")
-}
-
-pub fn parse_with_check_in_dev_dependencies_no_warning_test() {
-  let toml =
-    "
-name = \"my_action\"
-[dev_dependencies]
-pontil_build = \">= 1.0.0\"
-"
-  let #(result, stderr) =
-    take.with_stderr(fn() {
-      config.parse(toml, [config.CheckDependencyPlacement])
-    })
-  let assert Ok(_) = result
-  assert "" == stderr
-}
-
-pub fn parse_with_check_no_dependencies_no_warning_test() {
-  let toml = "name = \"my_action\"\n"
-  let #(result, stderr) =
-    take.with_stderr(fn() {
-      config.parse(toml, [config.CheckDependencyPlacement])
-    })
-  let assert Ok(_) = result
-  assert "" == stderr
+fn settings(root: String) -> pontil_build.Settings {
+  pontil_build.configure()
+  |> pontil_build.project_root(root)
+  |> pontil_build.esbuild_directory(esbuild.default_directory("."))
 }
