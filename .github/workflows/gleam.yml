@@ -32,13 +32,15 @@ jobs:
             *.actions.githubusercontent.com:443
             api.github.com:443
             builds.hex.pm:443
-            dl.deno.land:443
             deno.com:443
+            dl.deno.land:443
             github.com:443
             hex.pm:443
+            mise-versions.jdx.dev:443
             mise.jdx.dev:443
             nodejs.org:443
             objects.githubusercontent.com:443
+            raw.githubusercontent.com:443
             registry.npmjs.org:443
             release-assets.githubusercontent.com:443
             repo.hex.pm:443

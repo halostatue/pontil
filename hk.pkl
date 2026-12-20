@@ -1,0 +1,28 @@
+amends "hk:/Config.pkl"
+import "hk:/Builtins.pkl"
+// Using a coding agent? See https://hk.jdx.dev/agents
+
+// Workspace siblings must stay path dependencies; release:rewrite produces version
+// requirements only inside the release job.
+local path_deps = new Step {
+    glob = List("**/gleam.toml")
+    check = "mise run deps:paths {{files}}"
+}
+
+steps {
+    ["actionlint"] = Builtins.actionlint
+    ["path-deps"] = path_deps
+    ["rumdl"] = Builtins.rumdl
+    ["rumdl_format"] = Builtins.rumdl_format
+    ["typos"] = Builtins.typos
+    ["vale"] = Builtins.vale
+    ["zizmor"] = Builtins.zizmor
+}
+
+hooks {
+    ["pre-push"] {
+        steps {
+            ["path-deps"] = path_deps
+        }
+    }
+}
