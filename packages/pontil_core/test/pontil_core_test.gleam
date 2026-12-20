@@ -1,4 +1,5 @@
 import envoy
+import gleam/list
 import gleam/option.{None, Some}
 import gleam/string
 import gleeunit
@@ -27,6 +28,7 @@ fn clean_last_run() {
   envoy.unset("GITHUB_OUTPUT")
   envoy.unset("GITHUB_STATE")
   envoy.unset("GITHUB_PATH")
+  envoy.unset("GITHUB_ARTIFACTS")
   envoy.unset("PONTIL_TEST_VAR")
   envoy.unset("INPUT_BOOL_OPT")
   envoy.unset("INPUT_MULTI_OPT")
@@ -66,6 +68,11 @@ pub fn describe_error_missing_env_var_test() {
 pub fn describe_error_file_not_found_test() {
   assert "Missing file at path: ./test/_temp/nope"
     == core.describe_error(core.FileNotFound("./test/_temp/nope"))
+}
+
+pub fn describe_error_invalid_value_test() {
+  assert "Artifact must not be empty"
+    == core.describe_error(core.InvalidValueError("Artifact must not be empty"))
 }
 
 pub fn get_input_reads_env_var_test() {
@@ -182,6 +189,11 @@ pub fn error_annotation_test() {
 pub fn warning_test() {
   assert "::warning::careful\n"
     == take.capture_stdout(fn() { core.warning("careful") })
+}
+
+pub fn warning_escapes_crlf_test() {
+  assert "::warning::first%0D%0Asecond\n"
+    == take.capture_stdout(fn() { core.warning("first\r\nsecond") })
 }
 
 pub fn warning_annotation_test() {
@@ -607,6 +619,123 @@ pub fn save_state_issues_command_without_file_test() {
       let _ = core.save_state(name: "cache_key", value: "abc123")
     })
   assert string.contains(out, "::save-state name=cache_key::abc123")
+}
+
+/// Runs body with GITHUB_ARTIFACTS pointing at an empty file, then returns
+/// the file's contents. Fails if body writes anything to stdout: a successful
+/// declaration must not log.
+fn with_artifacts_file(body: fn() -> a) -> String {
+  use <- with_env([])
+  let path = "./test/_temp/github_artifacts"
+  let assert Ok(Nil) = simplifile.write("", to: path)
+  envoy.set("GITHUB_ARTIFACTS", path)
+
+  let out = take.capture_stdout(fn() { body() })
+
+  let assert Ok(content) = simplifile.read(path)
+  let _ = simplifile.delete(path)
+  assert "" == out
+  content
+}
+
+pub fn declare_artifact_writes_file_path_test() {
+  let content =
+    with_artifacts_file(fn() {
+      assert Ok(Nil) == core.declare_artifact("dist/app.tar.gz")
+    })
+  assert "dist/app.tar.gz\n" == content
+}
+
+pub fn declare_artifact_writes_oci_subject_test() {
+  let subject =
+    "ghcr.io/octocat/app:1.0.0@sha256:" <> string.repeat("a", times: 64)
+  let content =
+    with_artifacts_file(fn() {
+      assert Ok(Nil) == core.declare_artifact(subject)
+    })
+  assert subject <> "\n" == content
+}
+
+pub fn declare_artifact_writes_one_line_per_declaration_test() {
+  let content =
+    with_artifacts_file(fn() {
+      assert Ok(Nil) == core.declare_artifact("dist/app.tar.gz")
+      assert Ok(Nil) == core.declare_artifact("file://#notes.txt")
+    })
+  assert "dist/app.tar.gz\nfile://#notes.txt\n" == content
+}
+
+pub fn declare_artifact_trims_surrounding_whitespace_test() {
+  let content =
+    with_artifacts_file(fn() {
+      assert Ok(Nil) == core.declare_artifact("  dist/app.tar.gz\t")
+      assert Ok(Nil) == core.declare_artifact("dist/app.zip\n")
+    })
+  assert "dist/app.tar.gz\ndist/app.zip\n" == content
+}
+
+pub fn declare_artifact_rejects_empty_values_test() {
+  let content =
+    with_artifacts_file(fn() {
+      assert Error(core.InvalidValueError("Artifact must not be empty"))
+        == core.declare_artifact("")
+      assert Error(core.InvalidValueError("Artifact must not be empty"))
+        == core.declare_artifact(" \t ")
+    })
+  assert "" == content
+}
+
+pub fn declare_artifact_rejects_line_breaks_test() {
+  let content =
+    with_artifacts_file(fn() {
+      let values = [
+        #("dist/a\ndist/b", "dist/a\\ndist/b"),
+        #("dist/a\r\ndist/b", "dist/a\\r\\ndist/b"),
+        #("dist/a\rdist/b", "dist/a\\rdist/b"),
+      ]
+      use #(value, shown) <- list.each(values)
+      assert Error(core.InvalidValueError(
+          "Artifact must not contain line breaks: \"" <> shown <> "\"",
+        ))
+        == core.declare_artifact(value)
+    })
+  assert "" == content
+}
+
+pub fn declare_artifact_rejects_comment_values_test() {
+  let content =
+    with_artifacts_file(fn() {
+      assert Error(core.InvalidValueError(
+          "Artifact \"#notes.txt\" would be ignored as a comment. To declare a file whose name starts with '#', prefix the path with 'file://'",
+        ))
+        == core.declare_artifact("#notes.txt")
+
+      let assert Error(core.InvalidValueError(reason)) =
+        core.declare_artifact("  # notes.txt")
+      assert string.contains(reason, "would be ignored as a comment")
+    })
+  assert "" == content
+}
+
+pub fn declare_artifact_skips_without_github_artifacts_test() {
+  use <- with_env([])
+  let out =
+    take.capture_stdout(fn() {
+      assert Ok(Nil) == core.declare_artifact("dist/app.tar.gz")
+    })
+  assert "::debug::Skipping artifact declaration \"dist/app.tar.gz\": $GITHUB_ARTIFACTS is not set. Artifact declarations require runner version 2.336.0 or later.\n"
+    == out
+}
+
+pub fn declare_artifact_validates_without_github_artifacts_test() {
+  use <- with_env([])
+  let out =
+    take.capture_stdout(fn() {
+      let assert Error(core.InvalidValueError(reason)) =
+        core.declare_artifact("dist/a\ndist/b")
+      assert string.starts_with(reason, "Artifact must not contain line breaks")
+    })
+  assert "" == out
 }
 
 pub fn add_path_prepends_to_path_env_test() {

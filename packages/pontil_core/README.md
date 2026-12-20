@@ -1,4 +1,4 @@
-# Pontil/core
+# `pontil/core`
 
 [![Hex.pm][shield-hex]][hexpm] [![Hex Docs][shield-docs]][docs]
 [![Apache 2.0][shield-licence]][licence] ![JavaScript Compatible][shield-js]
@@ -64,14 +64,14 @@ pub fn main() {
 
 ## Semantic Versioning
 
-Pontil core follows [Semantic Versioning 2.0][semver].
+`pontil/core` follows [Semantic Versioning 2.0][semver].
 
 [core]: https://github.com/actions/toolkit/tree/main/packages/core
-[docs]: https://hexdocs.pm/pontil_core
+[docs]: https://pontil-core.hexdocs.pm
 [gha-toolkit]: https://github.com/actions/toolkit
 [hexpm]: https://hex.pm/package/pontil_core
 [licence]: https://github.com/halostatue/pontil/blob/main/LICENCE.md
-[pontil]: https://hexdocs.pm/pontil
+[pontil]: https://pontil.hexdocs.pm
 [semver]: https://semver.org/
 [shield-docs]: https://img.shields.io/badge/hex-docs-lightgreen.svg?style=for-the-badge "Hex Docs"
 [shield-erlang]: https://img.shields.io/badge/target-erlang-f3e155?style=for-the-badge "Erlang Compatible"
