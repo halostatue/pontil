@@ -1,14 +1,15 @@
 name = "pontil_core"
-version = "2.0.0"
+version = "3.0.0"
 description = "Runtime independent GitHub Action tooling"
 licences = ["Apache-2.0"]
 gleam = ">= 1.14.0"
+internal_modules = ["pontil/core/internal", "pontil/core/internal/*"]
 
 [repository]
 type = "github"
 user = "halostatue"
 repo = "pontil"
-path = "pontil_core"
+path = "packages/pontil_core"
 tag_prefix = "pontil_core-"
 
 [[documentation.pages]]
@@ -60,5 +61,5 @@ source_maps = true
 
 [javascript.deno]
 allow_env = true
-allow_write = ["test/_temp"]
 allow_read = ["gleam.toml", "test"]
+allow_write = ["test/_temp"]

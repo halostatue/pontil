@@ -1,5 +1,17 @@
 # `pontil_core` Changelog
 
+## 3.0.0 / 2026-12-31
+
+### Breaking Changes
+
+- Added the `InvalidValueError` variant to `PontilCoreError` for values that
+  fail validation; `describe_error` returns its reason.
+
+### New Features
+
+- Added `declare_artifact`, which declares an artifact produced by the current
+  step by writing to `$GITHUB_ARTIFACTS`.
+
 ## 2.0.0 / 2026-05-15
 
 ### Breaking Changes

@@ -41,7 +41,7 @@ pub type InputOptions {
   PreserveInputSpaces
 }
 
-/// Errors returned by pontil_core functions.
+/// Errors returned by `pontil_core` functions.
 ///
 /// This type is part of the public API for pontil.
 pub type PontilCoreError {
@@ -55,6 +55,8 @@ pub type PontilCoreError {
   InvalidBooleanInput(name: String)
   /// A required environment variable is missing or empty.
   MissingEnvVar(name: String)
+  /// A value is invalid; `reason` explains why.
+  InvalidValueError(reason: String)
 }
 
 /// The output mode that determines how `{portable}` functions format their
@@ -121,6 +123,7 @@ pub fn describe_error(error: PontilCoreError) -> String {
     MissingEnvVar(name) -> "Unable to find environment variable: " <> name
     FileNotFound(path) -> "Missing file at path: " <> path
     FileError(error) -> simplifile.describe_error(error)
+    InvalidValueError(reason) -> reason
   }
 }
 
@@ -383,7 +386,7 @@ pub fn group(name name: String, do action: fn() -> a) -> a {
   result
 }
 
-/// Sets env variable for this action and future actions in the job.
+/// Sets an environment variable for this action and future actions in the job.
 ///
 /// `{portable}`
 pub fn export_variable(
@@ -464,6 +467,69 @@ pub fn get_state(name: String) -> String {
   }
 }
 
+/// Declares an artifact produced by the current step, equivalent to writing to
+/// `$GITHUB_ARTIFACTS`.
+///
+/// Each call declares a single artifact, which is either:
+///
+/// - a path to a local file (`dist/app.tar.gz`) where relative paths are
+///   resolved against `$GITHUB_WORKSPACE`, not the current working directory;
+///   or
+///
+/// - an OCI subject reference that includes a digest, such as
+///   `ghcr.io/octocat/app:1.0.0@sha256:<hex>`.
+///
+/// An ambiguous value (such as a file starting with `#`) may be forced with
+/// either a `file://` or `oci://` prefix. The runner validates each declaration
+/// after the step completes and fails the step if a declaration is invalid.
+/// Artifacts are identified by a file base name (`app.tar.gz`) or an OCI
+/// reference without digest (`ghcr.io/octocat/app:1.0.0`). Artifact
+/// declarations in a job share both name and digest; adding `linux/app.tgz` and
+/// `darwin/app.tgz` with different contents is an error.
+///
+/// Job steps may write up to 1MiB to `$GITHUB_ARTIFACTS`, and a job can declare
+/// up to 500 unique artifacts. Exceeding either limit fails the step.
+///
+/// Artifact declarations require runner version 2.336.0 or later and take
+/// effect only where they're enabled.
+///
+/// `{actions}`
+pub fn declare_artifact(artifact: String) -> Result(Nil, PontilCoreError) {
+  let artifact = string.trim(artifact)
+
+  // The runner reads one declaration per line and skips blank and comment
+  // lines, so reject values that would be split or silently dropped.
+  use <- bool.guard(
+    artifact == "",
+    return: Error(InvalidValueError("Artifact must not be empty")),
+  )
+
+  use artifact <- result.try(disallow_line_breaks("Artifact", artifact))
+
+  use <- bool.guard(
+    string.starts_with(artifact, "#"),
+    return: Error(InvalidValueError(
+      "Artifact \""
+      <> artifact
+      <> "\" would be ignored as a comment. To declare a file whose name starts with '#', prefix the path with 'file://'",
+    )),
+  )
+
+  use <- bool.lazy_guard(
+    env_get_nonempty("GITHUB_ARTIFACTS") |> option.is_none,
+    return: fn() {
+      debug(
+        "Skipping artifact declaration \""
+        <> artifact
+        <> "\": $GITHUB_ARTIFACTS is not set. Artifact declarations require runner version 2.336.0 or later.",
+      )
+      Ok(Nil)
+    },
+  )
+
+  issue_file_command(cmd: "ARTIFACTS", msg: artifact)
+}
+
 /// Prepends `input_path` to the PATH (for this action and future action steps).
 ///
 /// `{portable}`
@@ -507,7 +573,7 @@ pub fn set_failed(message: String) -> Nil {
   get_output_mode().error(message, [])
 }
 
-/// Converts the given path to posix form (`\\` → `/`).
+/// Converts the given path to POSIX form (`\\` → `/`).
 ///
 /// `{portable}`
 pub fn to_posix_path(path: String) -> String {
@@ -826,8 +892,9 @@ fn command_to_string(props: List(#(String, String))) -> String {
 fn escape_command_data(value: String) -> String {
   value
   |> string.replace("%", "%25")
-  |> string.replace("\r", "%0D")
+  |> string.replace("\r\n", "%0D%0A")
   |> string.replace("\n", "%0A")
+  |> string.replace("\r", "%0D")
 }
 
 fn escape_property_value(value: String) -> String {
@@ -835,4 +902,30 @@ fn escape_property_value(value: String) -> String {
   |> escape_command_data()
   |> string.replace(":", "%3A")
   |> string.replace(",", "%2C")
+}
+
+fn disallow_line_breaks(
+  name: String,
+  value: String,
+) -> Result(String, PontilCoreError) {
+  use <- bool.guard(
+    list.any(["\r\n", "\r", "\n"], fn(sep) {
+      string.split_once(value, sep) |> result.is_ok
+    }),
+    return: Error(line_breaks_error(name, value)),
+  )
+
+  Ok(value)
+}
+
+fn line_breaks_error(name: String, value: String) -> PontilCoreError {
+  let value =
+    value
+    |> string.replace("\r\n", "\\r\\n")
+    |> string.replace("\n", "\\n")
+    |> string.replace("\r", "\\r")
+
+  InvalidValueError(
+    name <> " must not contain line breaks: \"" <> value <> "\"",
+  )
 }
