@@ -73,22 +73,22 @@ runs:
 
 The `main` field points at the bundled output, not your Gleam source.
 
-### .gitignore
+### .Gitignore
 
-```
+```text
 /build
 !dist/
 ```
 
-The `dist/` directory containing your bundled action _must_ be committed. GitHub
-Actions clones your repository and runs the bundle directly — there's no build
-step on the runner.
+The `dist/` directory containing your bundled action _must_ be committed.
+GitHub Actions clones your repository and runs the bundle directly — there's
+no build step on the runner.
 
 ## Project Structure
 
 A pontil action has this layout:
 
-```
+```text
 src/
   my_feature.gleam         # Library entry point
   my_feature_action.gleam  # Action entry point (what GitHub runs)
@@ -101,9 +101,10 @@ manifest.toml
 ```
 
 The separation between `feature.gleam` (library), `my_feature_js.gleam` (CLI)
-and `my_feature_action.gleam` (action) is intentional. The CLI entry point lets
-you test your logic locally without the GitHub Actions environment. The action
-entry point wires everything through `pontil`'s logging and output commands.
+and `my_feature_action.gleam` (action) is intentional. The CLI entry point
+lets you test your logic locally without the GitHub Actions environment. The
+action entry point wires everything through `pontil`'s logging and output
+commands.
 
 The CLI entry point is optional but valuable, as it lets you exercise your
 action's core logic with real inputs outside of a GitHub Actions runner.
@@ -167,8 +168,8 @@ This is the core of your action — the module that GitHub's runner executes.
 
 ### Minimal Synchronous Action
 
-If your action doesn't need to make HTTP requests or do other async work, it can
-be straightforward:
+If your action doesn't need to make HTTP requests or do other async work, it
+can be straightforward:
 
 ```gleam
 import gleam/result
@@ -205,9 +206,9 @@ Most real actions need to make HTTP requests (to the GitHub API, for example).
 On the JavaScript target, HTTP is inherently async — you'll be working with
 `Promise` values.
 
-The key pattern: keep your synchronous logic synchronous, and only use promises
-at the boundaries where you actually need async. Call sync functions _from
-within_ your async pipeline rather than wrapping everything in promises.
+The key pattern: keep your synchronous logic synchronous, and only use
+promises at the boundaries where you actually need async. Call sync functions
+_from within_ your async pipeline rather than wrapping everything in promises.
 
 ```gleam
 import gleam/javascript/promise.{type Promise}
@@ -354,8 +355,8 @@ pontil.group_async("Fetch data", fn() {
 ```
 
 If you use `pontil.group` with a callback that returns a `Promise`, the group
-will close immediately when the callback returns — before the promise resolves.
-The log output will be misleading.
+will close immediately when the callback returns — before the promise
+resolves. The log output will be misleading.
 
 ### Secrets
 
@@ -410,17 +411,17 @@ let is_linux = platform.is_linux()
 let info = platform.details()
 ```
 
-[`pontil_platform`][pontil_platform] supports both Erlang and JavaScript targets
-and detects the runtime (Node, Deno, Bun, Erlang) in addition to OS and
-architecture.
+[`pontil_platform`][pontil_platform] supports both Erlang and JavaScript
+targets and detects the runtime (Node, Deno, Bun, Erlang) in addition to OS
+and architecture.
 
 ### Workflow Context
 
 Workflow context is provided by [`pontil_context`][pontil_context]. This
 provides basic information about the action name, the run ID, and the git ref
-that triggered the run. Action event data can be loaded and converted on demand
-for several common event types: pull requests, issues, comments, pushes, and
-more.
+that triggered the run. Action event data can be loaded and converted on
+demand for several common event types: pull requests, issues, comments,
+pushes, and more.
 
 ```gleam
 let ctx = context.new()
@@ -432,7 +433,8 @@ let base_sha = pr.pull_request.base.sha
 let head_sha = pr.pull_request.head.sha
 ```
 
-[`pontil_context`][pontil_context] supports both Erlang and JavaScript targets.
+[`pontil_context`][pontil_context] supports both Erlang and JavaScript
+targets.
 
 ### Job Summaries
 
@@ -463,12 +465,12 @@ summary.new()
 ```
 
 The builder supports headings (`h1`–`h6`), code blocks, lists, tables,
-collapsible details, images, links, block quotes, and separators. Tables have a
-sub-builder with `header_row`, `row`, and `cells` (for column and row span
+collapsible details, images, links, block quotes, and separators. Tables have
+a sub-builder with `header_row`, `row`, and `cells` (for column and row span
 control).
 
-`append` adds to the existing summary; `overwrite` replaces it; `clear` empties
-it.
+`append` adds to the existing summary; `overwrite` replaces it; `clear`
+empties it.
 
 ## Error Handling
 

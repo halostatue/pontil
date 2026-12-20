@@ -1,12 +1,12 @@
-# pontil/summary
+# Pontil/summary
 
 [![Hex.pm][shield-hex]][hexpm] [![Hex Docs][shield-docs]][docs]
 [![Apache 2.0][shield-licence]][licence] ![JavaScript Compatible][shield-js]
 ![Erlang Compatible][shield-erlang]
 
-Pontil summary implements the functionality of [actions/core summary][summary],
-which builds job summary output for GitHub Actions output, and is ported from
-the GitHub Actions [toolkit][gha-toolkit].
+Pontil summary implements the functionality of
+[actions/core summary][summary], which builds job summary output for GitHub
+Actions output, and is ported from the GitHub Actions [toolkit][gha-toolkit].
 
 `pontil_summary` works with all Gleam targets and runtimes.
 
@@ -30,9 +30,9 @@ pub fn main() {
 ## Function Portability
 
 All public functions are annotated as either `{portable}` or `{actions}`. The
-former are usable with any Gleam program while the latter assume that the Gleam
-program is being run in a GitHub Actions (or compatible) environment. For
-`pontil/summary`, only `summary.append`, `summary.overwrite`, and
+former are usable with any Gleam program while the latter assume that the
+Gleam program is being run in a GitHub Actions (or compatible) environment.
+For `pontil/summary`, only `summary.append`, `summary.overwrite`, and
 `summary.clear` are Actions-only.
 
 ## Semantic Versioning

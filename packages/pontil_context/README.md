@@ -1,13 +1,14 @@
-# pontil/context
+# Pontil/context
 
 [![Hex.pm][shield-hex]][hexpm] [![Hex Docs][shield-docs]][docs]
 [![Apache 2.0][shield-licence]][licence] ![JavaScript Compatible][shield-js]
 ![Erlang Compatible][shield-erlang]
 
 Pontil context provides the GitHub Actions execution context and webhook event
-types for Gleam, supporting both Erlang and JavaScript targets. It is the Gleam
-equivalent of the `context` object from [@actions/github][actions-github], part
-of the GitHub Actions [toolkit][gha-toolkit].
+types for Gleam, supporting both Erlang and JavaScript targets. It is the
+Gleam equivalent of the `context` object from
+[@actions/github][actions-github], part of the GitHub Actions
+[toolkit][gha-toolkit].
 
 ## Usage
 

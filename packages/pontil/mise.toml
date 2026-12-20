@@ -4,16 +4,18 @@ extends = "gleam:test"
 [tasks.build]
 extends = "gleam:build"
 
-[tasks."build:warning"]
-extends = "gleam:build:warning"
+[tasks."build:strict"]
+extends = "gleam:build:strict"
 
 [tasks.lint]
 extends = "gleam:lint"
 
 [tasks.cover]
-extends = "gleam:cover:javascript"
+quiet = true
+depends = [":cover:javascript"]
 
 [tasks."cover:javascript"]
+quiet = true
 extends = "gleam:cover:javascript"
 
 [tasks.docs]

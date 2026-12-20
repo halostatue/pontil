@@ -11,8 +11,8 @@ explore for future versions.
 ## Multiple Entry Points (Action Life-Cycle Hooks)
 
 Support bundling multiple entry points from a single project to support GitHub
-Actions `runs.pre`, `runs.main`, and `runs.post` life-cycle hooks. Uses a keyed
-map under `bundle` where the key name maps directly to the action hook:
+Actions `runs.pre`, `runs.main`, and `runs.post` life-cycle hooks. Uses a
+keyed map under `bundle` where the key name maps directly to the action hook:
 
 ```toml
 [tools.pontil_build]
@@ -50,18 +50,20 @@ build quirks and do not compose across targets.
 
 We would validate that a `main` configuration exists if `pre` or `post` are
 defined, or that the default target file exists. The default `outfile` per
-target is `{name}.{key}.cjs` (e.g., `my_action.main.cjs`, `my_action.post.cjs`).
+target is `{name}.{key}.cjs` (e.g., `my_action.main.cjs`,
+`my_action.post.cjs`).
 
 If we support _additional_ build targets in the future, we might consider
 relaxing action-specific constraint enforcement (strict CommonJS output,
 `--platform=node`, `--target=esnext`, `--bundle`, etc.).
 
-### Backwards compatibility
+### Backwards Compatibility
 
 - `[tools.pontil_build.bundle]` with no sub-tables (or absent entirely) is
-  treated as `bundle.main` with all defaults. Zero breakage for existing users.
+  treated as `bundle.main` with all defaults. Zero breakage for existing
+  users.
 
-### Migration example
+### Migration Example
 
 A `migrate` subcommand rewrites the legacy flat format into the new keyed
 structure, hoisting `esbuild_version`, `autoinstall`, and `outdir` to the
@@ -99,19 +101,19 @@ outfile = "main.cjs"
 raw = ["--drop:debugger"]
 ```
 
-#### TOML rewriting
+#### TOML Rewriting
 
 The `migrate` subcommand requires comment-preserving TOML rewriting. This may
 require a CST-preserving TOML parser for Gleam (a port of [taplo][taplo] or
-similar). A pragmatic v1 could use line-level text manipulation for the specific
-transformations needed.
+similar). A pragmatic v1 could use line-level text manipulation for the
+specific transformations needed.
 
 ## Project Scaffold Generator
 
 A GitHub Actions specific replacement for `gleam new`, similar to
 [`bygg`][bygg].[^1] This may be `pontil_build/generate` or a separate project,
-`pontil_generate`. Ideally, it will be made available using standalone binaries
-built with [`queso`][queso] as `pontil-generate my_action`.
+`pontil_generate`. Ideally, it will be made available using standalone
+binaries built with [`queso`][queso] as `pontil-generate my_action`.
 
 The scaffolding generator will create a complete ready-to-build **SECURE**
 action project:
@@ -123,12 +125,12 @@ action project:
 - `README.md`
 - `LICENCE.md` and `licenses/` (configurable)
 - `.github/workflows/` and `.github/dependabot.yml` configurations.
-- Repo configuration JSON that can be applied with the [`gh`][gh] CLI to ensure
-  immutable releases and GitHub workflow requirements.
+- Repo configuration JSON that can be applied with the [`gh`][gh] CLI to
+  ensure immutable releases and GitHub workflow requirements.
 
 Like `bygg`, flags for name, description, licence, inputs, outputs, etc. No
-dependency on `gleam new` — this is the full project initializer for the GitHub
-Actions use case.
+dependency on `gleam new` — this is the full project initializer for the
+GitHub Actions use case.
 
 Some of the behaviour here _may_ be modified by other features described here.
 
@@ -140,12 +142,12 @@ Requires `cymbal` for YAML output.
 ## Build-Time Version Constant Substitution
 
 Replace well-known constants in compiled JavaScript before bundling, using
-values from `gleam.toml`. The user's source keeps real, working values for local
-dev; the bundle gets canonical values from config.
+values from `gleam.toml`. The user's source keeps real, working values for
+local dev; the bundle gets canonical values from config.
 
 Gleam compiles `const pontil_action_version = "1.0.0"` to
-`const pontil_action_version = "1.0.0";` in `.mjs` — a simple regex replacement
-on the compiled entry module before `esbuild` runs.
+`const pontil_action_version = "1.0.0";` in `.mjs` — a simple regex
+replacement on the compiled entry module before `esbuild` runs.
 
 Conventions:
 
@@ -157,7 +159,7 @@ No sentinels. The hard-coded value in source is the local dev value.
 
 ## `action.yml` Generation
 
-### …from Config
+### …From Config
 
 Automatic generation of `action.yml` during the bundle step:
 
@@ -180,7 +182,7 @@ description = "The result"
 
 > NOTE: `action.description` is limited to 125 characters
 
-### …from Code
+### …From Code
 
 Parse Gleam source to derive action metadata:
 
@@ -201,9 +203,9 @@ Actions logs.
 
 ## Upstream Contributions
 
-- `esgleam`: contribute `gleam.toml` configuration support and `esbuild` version
-  pinning to reduce API surface. If accepted, `pontil_build` could simplify its
-  implementation to delegate to `esgleam`.
+- `esgleam`: contribute `gleam.toml` configuration support and `esbuild`
+  version pinning to reduce API surface. If accepted, `pontil_build` could
+  simplify its implementation to delegate to `esgleam`.
 
 [taplo]: https://github.com/tamasfe/taplo
 [queso]: https://github.com/jtdowney/queso

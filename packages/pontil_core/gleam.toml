@@ -36,7 +36,7 @@ href = "https://github.com/sponsors/halostatue"
 gleam_stdlib = ">= 0.44.0 and < 2.0.0"
 envoy = ">= 1.1.0 and < 2.0.0"
 simplifile = ">= 2.2.0 and < 3.0.0"
-pontil_platform = ">= 1.0.0 and < 2.0.0"
+pontil_platform = { path = "../pontil_platform" }
 gleam_crypto = ">= 1.6.0 and < 2.0.0"
 
 [dev-dependencies]

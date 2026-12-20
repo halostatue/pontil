@@ -14,9 +14,9 @@
   the summary to Markdown, plain text with Unicode boxes, and plain text with
   ANSI escape codes (including OSC 8 hyperlinks) respectively.
 
-- Documentation and repo updates. The symlinks to the supporting tools have been
-  removed from the directory and added as sidebar links to the root file in the
-  generated documentation.
+- Documentation and repo updates. The symlinks to the supporting tools have
+  been removed from the directory and added as sidebar links to the root file
+  in the generated documentation.
 
 ## 1.0.0 / 2026-04-22
 
