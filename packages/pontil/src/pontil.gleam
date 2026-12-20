@@ -355,7 +355,7 @@ pub fn notice_annotation(
   core.notice_annotation(msg:, props: map_annotation_props(props))
 }
 
-/// Sets env variable for this action and future actions in the job.
+/// Sets environment variable for this action and future actions in the job.
 ///
 /// `{portable}`
 pub fn export_variable(
@@ -395,7 +395,7 @@ pub fn set_output(
 /// Saves state for current action, the state can only be retrieved by this
 /// action's post job execution.
 ///
-/// See [Sending values to the pre and post actions][ss1].
+/// See [Sending values to the pre- and post- actions][ss1].
 ///
 /// `{actions}`
 ///
@@ -419,8 +419,40 @@ pub fn get_state(name: String) -> String {
   core.get_state(name)
 }
 
-/// to_posix_path converts the given path to the posix form. On Windows, `\\` will be
-/// replaced with `/`.
+/// Declares an artifact produced by the current step, equivalent to writing to
+/// `$GITHUB_ARTIFACTS`.
+///
+/// Each call declares a single artifact, which is either:
+///
+/// - a path to a local file (`dist/app.tar.gz`) where relative paths are
+///   resolved against `$GITHUB_WORKSPACE`, not the current working directory;
+///   or
+///
+/// - an OCI subject reference that includes a digest, such as
+///   `ghcr.io/octocat/app:1.0.0@sha256:<hex>`.
+///
+/// An ambiguous value (such as a file starting with `#`) may be forced with
+/// either a `file://` or `oci://` prefix. The runner validates each declaration
+/// after the step completes and fails the step if a declaration is invalid.
+/// Artifacts are identified by a file base name (`app.tar.gz`) or an OCI
+/// reference without digest (`ghcr.io/octocat/app:1.0.0`). Artifact
+/// declarations in a job share both name and digest; adding `linux/app.tgz` and
+/// `darwin/app.tgz` with different contents is an error.
+///
+/// Job steps may write up to 1MiB to `$GITHUB_ARTIFACTS`, and a job can declare
+/// up to 500 unique artifacts. Exceeding either limit fails the step.
+///
+/// Artifact declarations require runner version 2.336.0 or later and take
+/// effect only where they're enabled.
+///
+/// `{actions}`
+pub fn declare_artifact(artifact: String) -> Result(Nil, PontilError) {
+  core.declare_artifact(artifact)
+  |> result.map_error(CoreError)
+}
+
+/// Converts the given path to the POSIX form. On Windows, `\\` will be replaced
+/// with `/`.
 ///
 /// If possible, prefer using the `filepath` library.
 ///
@@ -429,8 +461,8 @@ pub fn to_posix_path(path: String) -> String {
   core.to_posix_path(path)
 }
 
-/// to_win32_path converts the given path to the win32 form. On Linux, `/` will be
-/// replaced with `\\`.
+/// Converts the given path to the win32 form. On Linux, `/` will be replaced
+/// with `\\`.
 ///
 /// If possible, prefer using the `filepath` library.
 ///
@@ -439,8 +471,9 @@ pub fn to_win32_path(path: String) -> String {
   core.to_win32_path(path)
 }
 
-/// to_platform_path converts the given path to a platform-specific path. It does this by
-/// replacing instances of `/` and `\\` with the platform-specific path separator.
+/// Converts the given path to a platform-specific path. It does this by
+/// replacing instances of `/` and `\\` with the platform-specific path
+/// separator.
 ///
 /// If possible, prefer using the `filepath` library.
 ///
@@ -504,7 +537,7 @@ pub fn get_id_token(
 ) -> Promise(Result(String, PontilError)) {
   use id_token_url <- try_sync(get_id_token_url())
 
-  core.debug("ID token url is " <> id_token_url)
+  core.debug("ID token URL is " <> id_token_url)
 
   use id_token <- promise.try_await(call_get_id_token(id_token_url, audience))
 
@@ -525,7 +558,7 @@ pub fn get_id_token(
 /// ```
 ///
 /// The rejection or exception will be converted to a string and passed to the
-/// appropriate handler function function.
+/// appropriate handler function.
 ///
 /// `{portable}`
 @external(javascript, "./pontil_ffi.mjs", "registerProcessHandlers")
@@ -552,9 +585,9 @@ pub fn register_default_process_handlers() -> Nil {
 
 /// Lift a synchronous `Result` into a `Promise` chain.
 ///
-/// This is glue between sync operations (reading env vars, parsing input) and
-/// async pipelines. On `Ok`, the next function is called. On `Error`, the error
-/// is wrapped in a resolved `Promise`.
+/// This is glue between sync operations (reading environment variables, parsing
+/// input) and async pipelines. On `Ok`, the next function is called. On
+/// `Error`, the error is wrapped in a resolved `Promise`.
 ///
 /// ```gleam
 /// fn run() -> Promise(Result(Nil, PontilError)) {

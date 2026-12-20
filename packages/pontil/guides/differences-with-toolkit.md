@@ -87,7 +87,7 @@ GitHub Actions functionality required.
   available as [`pontil_summary`][pontil_summary]
   (`gleam add pontil_summary@1`).
 
-## Pontil
+## `pontil`
 
 The `pontil` module implements the functionality of `@actions/core` and a
 little more.
@@ -127,6 +127,8 @@ little more.
 | `toPlatformPath(path)`              | `to_platform_path(path)`                 |
 | `warning(message, properties?)`     | `warning(message)`                       |
 |                                     | `warning_annotation(msg:, props:)`       |
+<!-- rumdl-enable MD013 -->
+
 <!-- rumdl-enable MD013 -->
 
 There are also some additions:
@@ -172,38 +174,38 @@ Platform detection (`core.platform.*`) and job summary support
 
 Portions of `actions/github` have been ported as `pontil_context`.
 
-## Packages with gleam alternatives
+## Other `@actions/*` packages
 
-The following GitHub Actions toolkit packages will not be ported because there
-are suitable Gleam alternatives.
+- `@actions/artifact` has been ported as [`pontil_artifact`][pontil_artifact].
 
-- `action/glob`: Use [`globlin`][globlin] instead. The functionality differs
-  and `globlin` has no support for Windows. Most of these can be added to
-  `globlin`.
+- `@actions/glob` will not be ported; use [`globlin`][globlin] instead. The
+  functionality differs (there is no current support for Windows runners), but
+  the missing functionality can be added to `globlin`.
 
-- `action/exec`: Use [`shellout`][shellout] instead. `shellout` is heavily
-  limited compared to `action/exec` because it's purely synchronous
-  operations, but there is no need to implement all of the FFI that would be
-  required for async `action/exec` at this point.
+- `@actions/exec` will not be ported; use [`shellout`][shellout] instead.
+  `shellout` is limited compared to `action/exec` (no asynchronous execution),
+  but there is no need to implement all of the FFI that would be required for
+  async `@actions/exec` at this point.
 
-- `action/io`: Use [`simplifile`][simplifile] or [`fio`][fio] instead.
+- `@actions/io` will not be ported; use [`simplifile`][simplifile] or
+  [`fio`][fio] instead.
 
-## Packages not yet ported
+- `@actions/attest` has not yet been ported.
 
-- `action/artifact`
-- `action/attest`
-- `action/cache`
-- `action/tool-cache`
+- `@actions/cache` has not yet been ported.
 
-A partial implementation of `action/http-client` has been implemented as
-_internal_ modules in pontil, but the API is not stable enough to make it
-public.
+- `@actions/tool-cache` has not yet been ported.
 
-[filepath]: https://hexdocs.pm/filepath
-[fio]: https://hexdocs.pm/fio
-[globlin]: https://hexdocs.pm/globlin
-[pontil_platform]: https://hexdocs.pm/pontil_platform
-[pontil_summary]: https://hexdocs.pm/pontil_summary
-[shellout]: https://hexdocs.pm/shellout
-[simplifile]: https://hexdocs.pm/simplifile
+A partial implementation of `@actions/http-client` has been implemented as
+_internal_ modules in `pontil` and `pontil_artifact`, but the API is not
+stable enough to make it public.
+
+[filepath]: https://filepath.hexdocs.pm
+[fio]: https://fio.hexdocs.pm
+[globlin]: https://globlin.hexdocs.pm
+[pontil_artifact]: https://pontil-artifact.hexdocs.pm
+[pontil_platform]: https://pontil-platform.hexdocs.pm
+[pontil_summary]: https://pontil-summary.hexdocs.pm
+[shellout]: https://shellout.hexdocs.pm
+[simplifile]: https://simplifile.hexdocs.pm
 [toolkit]: https://github.com/actions/toolkit

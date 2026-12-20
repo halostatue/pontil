@@ -1,4 +1,4 @@
-# Pontil: Gleaming GitHub Actions
+# `pontil`: Gleaming GitHub Actions
 
 [![Hex.pm][shield-hex]][hexpm] [![Hex Docs][shield-docs]][docs]
 [![Apache 2.0][shield-licence]][licence] ![JavaScript Compatible][shield-js]
@@ -61,7 +61,7 @@ pub fn main() {
 
 Pontil follows [Semantic Versioning 2.0][semver].
 
-[docs]: https://hexdocs.pm/pontil
+[docs]: https://pontil.hexdocs.pm
 [gha-toolkit]: https://github.com/actions/toolkit
 [hexpm]: https://hex.pm/package/pontil
 [licence]: https://github.com/halostatue/pontil/blob/main/LICENCE.md

@@ -1,5 +1,5 @@
 name = "pontil"
-version = "2.0.0"
+version = "3.0.0"
 description = "A Gleam port of GitHub's actions/toolkit"
 licences = ["Apache-2.0"]
 target = "javascript"
@@ -9,7 +9,7 @@ gleam = ">= 1.14.0"
 type = "github"
 user = "halostatue"
 repo = "pontil"
-path = "pontil"
+path = "packages/pontil"
 tag_prefix = "pontil-"
 
 [[documentation.pages]]
@@ -61,6 +61,7 @@ glinter = ">= 2.15.0 and < 3.0.0"
 simplifile = ">= 2.4.0 and < 3.0.0"
 take = ">= 1.0.0 and < 2.0.0"
 take_promise = ">= 1.0.0 and < 2.0.0"
+glance = ">= 7.0.1 and < 8.0.0"
 
 [tools.glinter]
 stats = true
@@ -79,5 +80,5 @@ source_maps = true
 
 [javascript.deno]
 allow_env = true
-allow_read = ["gleam.toml", "test"]
+allow_read = ["gleam.toml", "test", "build"]
 allow_write = ["test/_temp"]

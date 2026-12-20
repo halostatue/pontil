@@ -6,8 +6,8 @@ deliberately stays out of your concurrency story. You compose pontil into your
 action's runtime; it doesn't take control away from you.
 
 This guide walks through building a JavaScript-target GitHub Action using
-pontil, based on patterns from [starlist][starlist] and [actions-dco][dco],
-real-world actions built with pontil.
+pontil, based on patterns from [actions-dco][dco], a real-world action built
+with pontil.
 
 ## Prerequisites
 
@@ -73,9 +73,9 @@ runs:
 
 The `main` field points at the bundled output, not your Gleam source.
 
-### .Gitignore
+### `.gitignore`
 
-```text
+```gitignore
 /build
 !dist/
 ```
@@ -503,7 +503,8 @@ fn resolve_config() -> Result(Config, MyError) {
 
 ## Build Pipeline
 
-A `Justfile` (or Makefile, or shell script) ties the build together:
+A `Justfile` (or Makefile, shell script, or a mise task) ties the build
+together:
 
 ```just
 _default:
@@ -546,8 +547,8 @@ The workflow is: generate → format → compile → bundle. The bundled output 
 
 ## Local Testing
 
-The `just action` pattern from starlist is worth reusing. It creates a scratch
-directory, copies in the bundle, and runs it with `node`:
+A local `action` recipe is worth having. It creates a scratch directory,
+copies in the bundle, and runs it with `node`:
 
 ```just
 action: build
@@ -571,15 +572,14 @@ Set inputs as `INPUT_<NAME>` environment variables:
 INPUT_TOKEN=$(gh auth token) INPUT_CONFIG="inline toml" just action
 ```
 
-[cog]: https://hexdocs.pm/cog
+[cog]: https://cog.hexdocs.pm
 [dco]: https://github.com/KineticCafe/actions-dco
-[esgleam]: https://hexdocs.pm/esgleam
+[esgleam]: https://esgleam.hexdocs.pm
 [gha-docs]: https://docs.github.com/en/actions
 [gleam]: https://gleam.run
 [job-summaries]: https://docs.github.com/en/actions/reference/workflows-and-actions/contexts#adding-a-job-summary
 [node]: https://nodejs.org
-[pontil_context]: https://hexdocs.pm/pontil_context
-[pontil_platform]: https://hexdocs.pm/pontil_platform
-[pontil_summary]: https://hexdocs.pm/pontil_summary
-[squall]: https://hexdocs.pm/squall
-[starlist]: https://github.com/halostatue/starlist
+[pontil_context]: https://pontil-context.hexdocs.pm
+[pontil_platform]: https://pontil-platform.hexdocs.pm
+[pontil_summary]: https://pontil-summary.hexdocs.pm
+[squall]: https://squall.hexdocs.pm

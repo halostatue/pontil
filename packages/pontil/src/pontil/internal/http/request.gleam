@@ -32,7 +32,7 @@ pub type RedirectPolicy {
 /// Policy for retrying failed requests.
 ///
 /// Retries only apply to idempotent HTTP methods (GET, HEAD, OPTIONS, DELETE).
-/// Retriable status codes: 502, 503, 504.
+/// Retryable status codes: 502, 503, 504.
 pub type RetryPolicy {
   NoRetries
   Retry(max_attempts: Int)
@@ -296,7 +296,7 @@ pub fn is_idempotent(method: Method) -> Bool {
   }
 }
 
-/// Status codes that indicate a retriable server error.
+/// Status codes that indicate a retryable server error.
 pub fn is_retriable_status(status: Int) -> Bool {
   list.contains([502, 503, 504], status)
 }

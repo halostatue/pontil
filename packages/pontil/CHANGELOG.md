@@ -1,4 +1,19 @@
-# Pontil Changelog
+# `pontil` Changelog
+
+## 3.0.0 / 2026-12-31
+
+Updated `pontil_core` to 3.0.0.
+
+### New Features
+
+- Added `declare_artifact`, which declares an artifact produced by the current
+  step by writing to `$GITHUB_ARTIFACTS`.
+
+- Added `pontil/promise_pool`, a pool for promise-returning tasks that is
+  limited to a maximum number of active tasks.
+
+- Added `promise_pool.dispatch_scoped`, which releases the latest producer
+  state after active tasks drain on success or failure.
 
 ## 2.0.0 / 2026-05-11
 
@@ -124,7 +139,7 @@ There are breaking changes to this release from the preview release:
   functions that return a `Promise`.
 
 - Additional helper functions have been added based on the experience of using
-  `pontil` in [starlist][starlist]:
+  `pontil` in starlist:
 
   - `pontil.register_process_handlers` to register handlers to catch unhandled
     promise rejections and uncaught exceptions in the Node process.
@@ -147,4 +162,3 @@ with the assistance of [Kiro][kiro].
 [core]: https://github.com/actions/toolkit/tree/main/core
 [http]: https://github.com/actions/toolkit/tree/main/http-client
 [kiro]: https://kiro.dev
-[starlist]: https://github.com/halostatue/starlist

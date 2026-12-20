@@ -50,7 +50,7 @@ pontil.debug("API response status: " <> int.to_string(status))
 Add debug logging at:
 
 - Entry and exit of significant operations
-- Loop iterations over expensive paths( especially when processing
+- Loop iterations over expensive paths (especially when processing
   collections)
 - Decision points where branching logic occurs
 - Before and after external calls (API requests, file I/O)
