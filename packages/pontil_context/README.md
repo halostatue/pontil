@@ -1,4 +1,4 @@
-# Pontil/context
+# `pontil/context`
 
 [![Hex.pm][shield-hex]][hexpm] [![Hex Docs][shield-docs]][docs]
 [![Apache 2.0][shield-licence]][licence] ![JavaScript Compatible][shield-js]
@@ -19,13 +19,14 @@ gleam add pontil_context@1
 ```gleam
 import gleam/result
 import pontil/context
+import pontil/context/payload
 
 pub fn main() {
   let ctx = context.new()
 
-  use pr <- result.try(context.load_event(
+  use pr <- result.try(payload.load_event(
     event_name: ctx.event_name,
-    converter: context.event_to_pull_request,
+    converter: payload.event_to_pull_request,
   ))
 
   let base_sha = pr.pull_request.base.sha
@@ -39,7 +40,7 @@ pub fn main() {
 Pontil context follows [Semantic Versioning 2.0][semver].
 
 [actions-github]: https://github.com/actions/toolkit/tree/main/packages/github
-[docs]: https://hexdocs.pm/pontil_context
+[docs]: https://pontil-context.hexdocs.pm
 [gha-toolkit]: https://github.com/actions/toolkit
 [hexpm]: https://hex.pm/package/pontil_context
 [licence]: https://github.com/halostatue/pontil/blob/main/LICENCE.md
