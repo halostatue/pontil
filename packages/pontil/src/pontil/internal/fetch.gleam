@@ -13,7 +13,7 @@ import pontil/internal/http/request.{type HttpRequest, NoRetries, Retry}
 
 /// Send an `HttpRequest(String)` and return the raw `Response(FetchBody)`.
 ///
-/// Applies auth before each attempt. Retries idempotent requests on retriable
+/// Applies auth before each attempt. Retries idempotent requests on retryable
 /// status codes (502, 503, 504) with exponential backoff.
 pub fn send(
   req: HttpRequest(String),

@@ -30,6 +30,7 @@ fn clean_last_run() {
   envoy.unset("GITHUB_OUTPUT")
   envoy.unset("GITHUB_STATE")
   envoy.unset("GITHUB_PATH")
+  envoy.unset("GITHUB_ARTIFACTS")
   envoy.unset("GITHUB_ACTIONS")
 }
 
@@ -55,8 +56,6 @@ fn set_vars(vars: List(#(String, String))) -> Nil {
     }
   }
 }
-
-// --- get_input ---
 
 pub fn get_input_gets_value_test() {
   use <- with_env([#("INPUT_MY_INPUT", "val")])
@@ -86,8 +85,6 @@ pub fn get_input_trims_whitespace_by_default_test() {
   assert "some val" == pontil.get_input("with trailing whitespace")
 }
 
-// --- get_input_opts ---
-
 pub fn get_input_opts_required_present_test() {
   use <- with_env([#("INPUT_MY_INPUT", "val")])
   assert Ok("val") == pontil.get_input_opts("my input", [pontil.InputRequired])
@@ -111,8 +108,6 @@ pub fn get_input_opts_trim_by_default_test() {
   use <- with_env([#("INPUT_WITH_TRAILING_WHITESPACE", "  some val  ")])
   assert Ok("some val") == pontil.get_input_opts("with trailing whitespace", [])
 }
-
-// --- get_boolean_input ---
 
 pub fn get_boolean_input_true_values_test() {
   use <- with_env([#("INPUT_BOOL", "true")])
@@ -138,8 +133,6 @@ pub fn get_boolean_input_invalid_value_test() {
     == pontil.get_boolean_input("wrong")
 }
 
-// --- get_multiline_input ---
-
 pub fn get_multiline_input_splits_lines_test() {
   use <- with_env([#("INPUT_MY_LIST", "val1\nval2\nval3")])
   assert ["val1", "val2", "val3"] == pontil.get_multiline_input("my list")
@@ -156,8 +149,6 @@ pub fn get_multiline_input_preserve_spaces_test() {
     == pontil.get_multiline_input_opts("my list", [pontil.PreserveInputSpaces])
 }
 
-// --- is_debug ---
-
 pub fn is_debug_true_test() {
   use <- with_env([#("RUNNER_DEBUG", "1")])
   assert True == pontil.is_debug()
@@ -173,8 +164,6 @@ pub fn is_debug_false_when_not_1_test() {
   assert False == pontil.is_debug()
 }
 
-// --- get_state ---
-
 pub fn get_state_returns_value_test() {
   use <- with_env([#("STATE_TEST_1", "state_val")])
   assert "state_val" == pontil.get_state("TEST_1")
@@ -184,8 +173,6 @@ pub fn get_state_returns_empty_when_missing_test() {
   use <- with_env([])
   assert "" == pontil.get_state("MISSING")
 }
-
-// --- file commands ---
 
 pub fn export_variable_file_command_test() {
   use dir <- with_temp_dir("export_variable")
@@ -227,6 +214,26 @@ pub fn save_state_file_command_test() {
   assert True == string.contains(contents, "state_val")
 }
 
+pub fn declare_artifact_file_command_test() {
+  use dir <- with_temp_dir("declare_artifact")
+  let file = dir <> "/ARTIFACTS"
+  let assert Ok(Nil) = simplifile.write(file, "")
+  envoy.set("GITHUB_ARTIFACTS", file)
+
+  assert Ok(Nil) == pontil.declare_artifact("dist/app.tar.gz")
+
+  let assert Ok(contents) = simplifile.read(file)
+  assert "dist/app.tar.gz\n" == contents
+}
+
+pub fn declare_artifact_wraps_core_errors_test() {
+  use <- with_env([])
+  assert Error(
+      pontil.CoreError(core.InvalidValueError("Artifact must not be empty")),
+    )
+    == pontil.declare_artifact("")
+}
+
 pub fn add_path_file_command_test() {
   use dir <- with_temp_dir("add_path")
   let file = dir <> "/PATH"
@@ -243,8 +250,6 @@ pub fn add_path_file_command_test() {
   let assert Ok(path) = envoy.get("PATH")
   assert True == string.starts_with(path, "/my/path:")
 }
-
-// --- path utils ---
 
 pub fn to_posix_path_converts_backslashes_test() {
   assert "foo/bar/baz" == pontil.to_posix_path("foo\\bar\\baz")
@@ -273,8 +278,6 @@ pub fn to_win32_path_handles_mixed_test() {
 pub fn to_platform_path_returns_string_test() {
   assert "foo/bar/baz" == pontil.to_platform_path("foo/bar\\baz")
 }
-
-// --- logging ---
 
 pub fn debug_test() {
   assert "::debug::hello\n"
@@ -373,8 +376,6 @@ pub fn set_failed_test() {
   assert "::error::boom\n"
     == take.capture_stdout(fn() { pontil.set_failed("boom") })
 }
-
-// --- async ---
 
 pub fn group_async_test() {
   take_promise.with_stdout(fn() {
