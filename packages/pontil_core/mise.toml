@@ -10,6 +10,15 @@ extends = "gleam:build:warning:dual"
 [tasks.lint]
 extends = "gleam:lint"
 
+[tasks.cover]
+extends = "gleam:cover:javascript"
+
+[tasks."cover:javascript"]
+extends = "gleam:cover:javascript"
+
+[tasks."cover:erlang"]
+extends = "gleam:cover:erlang"
+
 [tasks.docs]
 extends = "gleam:docs"
 

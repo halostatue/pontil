@@ -40,6 +40,9 @@ shellout = ">= 1.8.0 and < 2.0.0"
 gleeunit = ">= 1.0.0 and < 2.0.0"
 glinter = ">= 2.15.0 and < 3.0.0"
 
+[javascript]
+source_maps = true
+
 # The broad permissions for `allow_read` and `allow_run` are required because Deno's
 # permissions model does weird things when interacting with `shellout.where`, used when
 # running a command -- even when a path (`./foo` or `/usr/bin/foo`) has been specified

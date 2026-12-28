@@ -58,6 +58,22 @@ run = [
 description = "Lint"
 run = "gleam run -m glinter"
 
+[task_templates."gleam:cover:javascript"]
+description = "Report line coverage on Node (requires javascript.source_maps)"
+usage = 'flag "--details" help="Show uncovered lines" default=#false'
+run = [
+  "gleam build --target javascript",
+  "mise run --skip-tools //:cover:javascript:run {{ config_root }}{% if usage.details %} --details{% endif %}",
+]
+
+[task_templates."gleam:cover:erlang"]
+description = "Report line coverage on Erlang"
+usage = 'flag "--details" help="Show uncovered lines" default=#false'
+run = [
+  "gleam build --target erlang",
+  "mise run --skip-tools //:cover:erlang:run {{ config_root }}{% if usage.details %} --details{% endif %}",
+]
+
 [task_templates."gleam:docs"]
 description = "Build docs"
 run = "gleam docs build"
@@ -101,6 +117,29 @@ depends = ["//packages/...:build:warning"]
 [tasks.lint]
 description = "Lint check all packages"
 depends = ["//packages/...:lint"]
+
+[tasks.cover]
+description = "Report line coverage for packages that define a `cover` task"
+usage = 'flag "--details" help="Show uncovered lines" default=#false'
+run = "mise run --skip-tools //packages/...:cover{% if usage.details %} --details{% endif %}"
+
+[tasks."cover:javascript"]
+description = "Report Node line coverage for packages that define a `cover:javascript` task"
+usage = 'flag "--details" help="Show uncovered lines" default=#false'
+run = "mise run --skip-tools //packages/...:cover:javascript{% if usage.details %} --details{% endif %}"
+
+[tasks."cover:erlang"]
+description = "Report Erlang line coverage for packages that define a `cover:erlang` task"
+usage = 'flag "--details" help="Show uncovered lines" default=#false'
+run = "mise run --skip-tools //packages/...:cover:erlang{% if usage.details %} --details{% endif %}"
+
+[tasks."cover:erlang:run"]
+description = "Report line coverage on Erlang"
+usage = '''
+arg "<dir>" help="Package directory"
+flag "--details" help="Show uncovered lines" default=#false
+'''
+run = "escript {{ config_root }}/.config/mise/tasks/cover/erlang/run.escript"
 
 [tasks.clean]
 description = "Clean packages"

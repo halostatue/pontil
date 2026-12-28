@@ -55,6 +55,9 @@ module_complexity = "warning"
 [tools.glinter.ignore]
 "src/pontil_core_ffi.mjs" = ["ffi_usage"]
 
+[javascript]
+source_maps = true
+
 [javascript.deno]
 allow_env = true
 allow_write = ["test/_temp"]

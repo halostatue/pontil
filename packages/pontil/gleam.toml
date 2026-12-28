@@ -75,6 +75,9 @@ unused_exports = "off"
 [tools.glinter.ignore]
 "src/pontil/internal/**/*.gleam" = ["label_possible"]
 
+[javascript]
+source_maps = true
+
 [javascript.deno]
 allow_env = true
 allow_read = ["gleam.toml", "test"]

@@ -51,6 +51,9 @@ ffi_usage = "error"
 function_complexity = "warning"
 module_complexity = "warning"
 
+[javascript]
+source_maps = true
+
 [javascript.deno]
 allow_env = true
 allow_read = ["gleam.toml", "test"]

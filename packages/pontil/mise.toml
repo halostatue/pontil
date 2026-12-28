@@ -10,6 +10,12 @@ extends = "gleam:build:warning"
 [tasks.lint]
 extends = "gleam:lint"
 
+[tasks.cover]
+extends = "gleam:cover:javascript"
+
+[tasks."cover:javascript"]
+extends = "gleam:cover:javascript"
+
 [tasks.docs]
 extends = "gleam:docs"
 
