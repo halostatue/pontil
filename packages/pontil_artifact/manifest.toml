@@ -1,0 +1,58 @@
+# Do not manually edit this file, it is managed by Gleam.
+#
+# This file locks the dependency versions used, to make your build
+# deterministic and to prevent unexpected versions from being included
+# in your application.
+#
+# You should check this file into your source control repository.
+
+packages = [
+  { name = "argv", version = "1.1.0", build_tools = ["gleam"], requirements = [], otp_app = "argv", source = "hex", outer_checksum = "3277D100448BDB4A29B6D58C0F36F631CBC349E8BDD09766C6309DF202831140" },
+  { name = "envoy", version = "1.2.0", build_tools = ["gleam"], requirements = ["gleam_stdlib"], otp_app = "envoy", source = "hex", outer_checksum = "9C6FBB6BFA02A52798BEEC5977A738CAD6E4A057F4B67FD0C8061AD2502C191A" },
+  { name = "filepath", version = "1.1.2", build_tools = ["gleam"], requirements = ["gleam_stdlib"], otp_app = "filepath", source = "hex", outer_checksum = "B06A9AF0BF10E51401D64B98E4B627F1D2E48C154967DA7AF4D0914780A6D40A" },
+  { name = "glance", version = "7.0.1", build_tools = ["gleam"], requirements = ["gleam_stdlib", "glexer"], otp_app = "glance", source = "hex", outer_checksum = "5C4745111DEDCCE177D137D52EF3CB6676F020D1852E8DEB15F640EC8A592695" },
+  { name = "gleam_crypto", version = "1.6.0", build_tools = ["gleam"], requirements = ["gleam_stdlib"], otp_app = "gleam_crypto", source = "hex", outer_checksum = "2DE9E4EF53CF6FEE049D4F765731F7178F7A11AEFAE00EEE63BF7536B354AD3F" },
+  { name = "gleam_fetch", version = "1.4.1", build_tools = ["gleam"], requirements = ["gleam_http", "gleam_javascript", "gleam_stdlib"], otp_app = "gleam_fetch", source = "hex", outer_checksum = "D84CEF8A60EC69F40BC5B7191E24E9674D79852006A43E48F0C35744690F12A2" },
+  { name = "gleam_http", version = "4.5.0", build_tools = ["gleam"], requirements = ["gleam_stdlib", "splitter"], otp_app = "gleam_http", source = "hex", outer_checksum = "38D7E5698759D44F21436F365259F7015104F6FAFA23181CD0B2BB0E5B67BE2B" },
+  { name = "gleam_javascript", version = "1.0.1", build_tools = ["gleam"], requirements = ["gleam_stdlib"], otp_app = "gleam_javascript", source = "hex", outer_checksum = "D542C4B4F40E942F5D3372D524419FA521A7BB92D621AF696CC286E89D882D55" },
+  { name = "gleam_json", version = "3.1.0", build_tools = ["gleam"], requirements = ["gleam_stdlib"], otp_app = "gleam_json", source = "hex", outer_checksum = "44FDAA8847BE8FC48CA7A1C089706BD54BADCC4C45B237A992EDDF9F2CDB2836" },
+  { name = "gleam_stdlib", version = "1.3.2", build_tools = ["gleam"], requirements = [], otp_app = "gleam_stdlib", source = "hex", outer_checksum = "04442C1CCACFAB10349D5CC4FCA0CE6BEF23234731499BE2E24FDDFD0F9DFAF3" },
+  { name = "gleam_time", version = "1.13.0", build_tools = ["gleam"], requirements = ["gleam_stdlib"], otp_app = "gleam_time", source = "hex", outer_checksum = "B8031EB33FFCD6B4C5CCD7A216F6692F618CCE2022CD88B6D6D6A0F7A1CD579F" },
+  { name = "gleeunit", version = "1.11.0", build_tools = ["gleam"], requirements = ["gleam_stdlib"], otp_app = "gleeunit", source = "hex", outer_checksum = "EC31ABA74256AEA531EDF8169931D775BBB384FED0A8A1BDC4DD9354E3E21826" },
+  { name = "glexer", version = "2.5.0", build_tools = ["gleam"], requirements = ["gleam_stdlib", "splitter"], otp_app = "glexer", source = "hex", outer_checksum = "D423CF63B8D4F9654EF53D0AF4904B249EB0679BD41C63440170AC508C9CC65E" },
+  { name = "glinter", version = "2.19.2", build_tools = ["gleam"], requirements = ["argv", "glance", "gleam_json", "gleam_stdlib", "simplifile", "tom"], otp_app = "glinter", source = "hex", outer_checksum = "19CBB4D78E58E54D6B0E8554C389DC01071334FB11E9140C9487C9A4BBCA6158" },
+  { name = "gluri", version = "2.0.9", build_tools = ["gleam"], requirements = ["gleam_stdlib", "splitter"], otp_app = "gluri", source = "hex", outer_checksum = "81AFE5BBAE01522A866662E826951D023D37C651F2DC7A55FD6AB43B45501AAC" },
+  { name = "io_stream", version = "1.0.0", build_tools = ["gleam"], requirements = ["gleam_stdlib"], otp_app = "io_stream", source = "hex", outer_checksum = "0A92FA62816DE0418D6669A48FE2AAEDF7B3B7E16C0B710DB4C9D283DAC7F672" },
+  { name = "pontil", version = "3.0.0", build_tools = ["gleam"], requirements = ["envoy", "gleam_fetch", "gleam_http", "gleam_javascript", "gleam_json", "gleam_stdlib", "pontil_core", "pontil_platform"], source = "local", path = "../pontil" },
+  { name = "pontil_context", version = "2.0.0", build_tools = ["gleam"], requirements = ["envoy", "gleam_json", "gleam_stdlib", "simplifile"], source = "local", path = "../pontil_context" },
+  { name = "pontil_core", version = "3.0.0", build_tools = ["gleam"], requirements = ["envoy", "gleam_crypto", "gleam_stdlib", "pontil_platform", "simplifile"], source = "local", path = "../pontil_core" },
+  { name = "pontil_platform", version = "2.0.0", build_tools = ["gleam"], requirements = ["gleam_stdlib", "shellout"], source = "local", path = "../pontil_platform" },
+  { name = "shellout", version = "1.8.0", build_tools = ["gleam"], requirements = ["gleam_stdlib"], otp_app = "shellout", source = "hex", outer_checksum = "C416356D45151F298108C9DB9CD1EDE0313F620B5EDBB5766CD7237659D87841" },
+  { name = "simplifile", version = "2.7.0", build_tools = ["gleam"], requirements = ["filepath", "gleam_stdlib"], otp_app = "simplifile", source = "hex", outer_checksum = "A2727627B063E87351934C7F7F008F2D1FDB16F6DE0B8C79F9E46459CFC9C164" },
+  { name = "splitter", version = "1.3.0", build_tools = ["gleam"], requirements = ["gleam_stdlib"], otp_app = "splitter", source = "hex", outer_checksum = "8F1485306E0D59168A39E12ED8844F9F616EC59C3C63AFCFDAE04DBD68690CBC" },
+  { name = "take", version = "1.0.1", build_tools = ["gleam"], requirements = ["gleam_stdlib"], otp_app = "take", source = "hex", outer_checksum = "F6C740C6F2C66B66B4DC34EA183519CF7ADEA5CC201B108ACD346B92E1C22548" },
+  { name = "take_promise", version = "1.0.0", build_tools = ["gleam"], requirements = ["gleam_javascript", "gleam_stdlib"], otp_app = "take_promise", source = "hex", outer_checksum = "B295A43ACFFB3D91DFA6995B0B2BC862B2F37EF00473F19C57EA41F97537BD86" },
+  { name = "tom", version = "2.1.0", build_tools = ["gleam"], requirements = ["gleam_stdlib", "gleam_time"], otp_app = "tom", source = "hex", outer_checksum = "DCF04CB7AB35D58CFC598C66EA2E1816D160759802C89B2BA6238780D59BC256" },
+]
+
+[requirements]
+envoy = { version = ">= 1.1.0 and < 2.0.0" }
+filepath = { version = ">= 1.1.0 and < 2.0.0" }
+glance = { version = ">= 7.0.1 and < 8.0.0" }
+gleam_crypto = { version = ">= 1.6.0 and < 2.0.0" }
+gleam_fetch = { version = ">= 1.4.0 and < 2.0.0" }
+gleam_http = { version = ">= 4.3.0 and < 5.0.0" }
+gleam_javascript = { version = ">= 1.0.0 and < 2.0.0" }
+gleam_json = { version = ">= 3.1.0 and < 4.0.0" }
+gleam_stdlib = { version = ">= 0.44.0 and < 2.0.0" }
+gleam_time = { version = ">= 1.12.0 and < 2.0.0" }
+gleeunit = { version = ">= 1.0.0 and < 2.0.0" }
+glinter = { version = ">= 2.15.0 and < 3.0.0" }
+gluri = { version = ">= 2.0.8 and < 3.0.0" }
+io_stream = { version = ">= 1.0.0 and < 2.0.0" }
+pontil = { path = "../pontil" }
+pontil_context = { path = "../pontil_context" }
+pontil_platform = { path = "../pontil_platform" }
+simplifile = { version = ">= 2.4.0 and < 3.0.0" }
+take = { version = ">= 1.0.0 and < 2.0.0" }
+take_promise = { version = ">= 1.0.0 and < 2.0.0" }

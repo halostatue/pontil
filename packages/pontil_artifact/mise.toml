@@ -1,0 +1,37 @@
+[tasks.test]
+extends = "gleam:test"
+
+[tasks.build]
+extends = "gleam:build"
+
+[tasks."build:strict"]
+extends = "gleam:build:strict"
+
+[tasks.lint]
+extends = "gleam:lint"
+
+[tasks.cover]
+quiet = true
+depends = [":cover:javascript"]
+
+[tasks."cover:javascript"]
+quiet = true
+extends = "gleam:cover:javascript"
+
+[tasks.docs]
+extends = "gleam:docs"
+
+[tasks."docs:open"]
+extends = "gleam:docs:open"
+
+[tasks.clean]
+extends = "gleam:clean"
+
+[tasks.format]
+extends = "gleam:format"
+
+[tasks."format:check"]
+extends = "gleam:format:check"
+
+[tasks.deps]
+extends = "gleam:deps"

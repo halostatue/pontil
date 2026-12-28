@@ -30,7 +30,10 @@ def packages [] {
   | where test_task != ""
 }
 
-def step [pkg: record, runtime: string] {
+# `delay` adds a pause before `gleam deps download`. Every matrix job downloads each
+# package's dependencies at the same time, and Hex rate limits by address.
+def step [pkg: record, runtime: string, delay: bool] {
+  let pause = if $delay { ["          sleep 15"] } else { [] }
   let test = if $runtime == "erlang" {
     ["          gleam deps download", "          gleam test --target erlang"]
   } else {
@@ -44,6 +47,7 @@ def step [pkg: record, runtime: string] {
     $"      - name: Test `($pkg.name)`"
     $"        working-directory: ($pkg.dir)"
     "        run: |"
+    ...$pause
     ...$test
     ""
   ]
@@ -151,28 +155,31 @@ def main [--check, --workflow: string = ".github/workflows/gleam.yml"] {
   let beam = (
     order_packages $packages (job_test_names $lines test-beam)
     | where beam
-    | each {|pkg| step $pkg erlang }
+    | each {|pkg| step $pkg erlang false }
     | flatten
     | drop 1
   )
   let bun = (
     order_packages $packages (job_test_names $lines test-bun)
     | where javascript
-    | each {|pkg| step $pkg bun }
+    | enumerate
+    | each {|it| step $it.item bun ($it.index > 0) }
     | flatten
     | drop 1
   )
   let deno = (
     order_packages $packages (job_test_names $lines test-deno)
     | where javascript
-    | each {|pkg| step $pkg deno }
+    | enumerate
+    | each {|it| step $it.item deno ($it.index > 0) }
     | flatten
     | drop 1
   )
   let node = (
     order_packages $packages (job_test_names $lines test-node)
     | where javascript
-    | each {|pkg| step $pkg node }
+    | enumerate
+    | each {|it| step $it.item node ($it.index > 0) }
     | flatten
     | drop 1
   )

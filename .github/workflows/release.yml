@@ -4,6 +4,7 @@ on:
   push:
     tags:
       - 'pontil-v*.*.*'
+      - 'pontil_artifact-v*.*.*'
       - 'pontil_build-v*.*.*'
       - 'pontil_context-v*.*.*'
       - 'pontil_core-v*.*.*'

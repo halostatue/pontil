@@ -138,6 +138,14 @@ jobs:
           path: |
             **/build
 
+      # Only `packages`: the directory above it holds credentials.toml.
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          key: hex@${{ hashFiles('**/manifest.toml') }}
+          restore-keys: |
+            hex@
+          path: ~/.cache/gleam/hex/hexpm/packages
+
       - name: Test `pontil_platform`
         working-directory: packages/pontil_platform
         run: |
@@ -234,6 +242,14 @@ jobs:
           path: |
             **/build
 
+      # Only `packages`: the directory above it holds credentials.toml.
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          key: hex@${{ hashFiles('**/manifest.toml') }}
+          restore-keys: |
+            hex@
+          path: ~/.cache/gleam/hex/hexpm/packages
+
       - name: Test `pontil_platform`
         working-directory: packages/pontil_platform
         run: |
@@ -243,24 +259,35 @@ jobs:
       - name: Test `pontil_core`
         working-directory: packages/pontil_core
         run: |
+          sleep 15
           gleam deps download
           gleam test --target javascript --runtime bun
 
       - name: Test `pontil_summary`
         working-directory: packages/pontil_summary
         run: |
+          sleep 15
           gleam deps download
           gleam test --target javascript --runtime bun
 
       - name: Test `pontil`
         working-directory: packages/pontil
         run: |
+          sleep 15
+          gleam deps download
+          gleam test --target javascript --runtime bun
+
+      - name: Test `pontil_artifact`
+        working-directory: packages/pontil_artifact
+        run: |
+          sleep 15
           gleam deps download
           gleam test --target javascript --runtime bun
 
       - name: Test `pontil_context`
         working-directory: packages/pontil_context
         run: |
+          sleep 15
           gleam deps download
           gleam test --target javascript --runtime bun
 
@@ -332,6 +359,14 @@ jobs:
           path: |
             **/build
 
+      # Only `packages`: the directory above it holds credentials.toml.
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          key: hex@${{ hashFiles('**/manifest.toml') }}
+          restore-keys: |
+            hex@
+          path: ~/.cache/gleam/hex/hexpm/packages
+
       - name: Test `pontil_platform`
         working-directory: packages/pontil_platform
         run: |
@@ -341,24 +376,35 @@ jobs:
       - name: Test `pontil_core`
         working-directory: packages/pontil_core
         run: |
+          sleep 15
           gleam deps download
           gleam test --target javascript --runtime deno
 
       - name: Test `pontil_summary`
         working-directory: packages/pontil_summary
         run: |
+          sleep 15
           gleam deps download
           gleam test --target javascript --runtime deno
 
       - name: Test `pontil`
         working-directory: packages/pontil
         run: |
+          sleep 15
+          gleam deps download
+          gleam test --target javascript --runtime deno
+
+      - name: Test `pontil_artifact`
+        working-directory: packages/pontil_artifact
+        run: |
+          sleep 15
           gleam deps download
           gleam test --target javascript --runtime deno
 
       - name: Test `pontil_context`
         working-directory: packages/pontil_context
         run: |
+          sleep 15
           gleam deps download
           gleam test --target javascript --runtime deno
 
@@ -432,6 +478,14 @@ jobs:
           path: |
             **/build
 
+      # Only `packages`: the directory above it holds credentials.toml.
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          key: hex@${{ hashFiles('**/manifest.toml') }}
+          restore-keys: |
+            hex@
+          path: ~/.cache/gleam/hex/hexpm/packages
+
       - name: Test `pontil_platform`
         working-directory: packages/pontil_platform
         run: |
@@ -441,23 +495,34 @@ jobs:
       - name: Test `pontil_core`
         working-directory: packages/pontil_core
         run: |
+          sleep 15
           gleam deps download
           gleam test --target javascript --runtime node
 
       - name: Test `pontil_summary`
         working-directory: packages/pontil_summary
         run: |
+          sleep 15
           gleam deps download
           gleam test --target javascript --runtime node
 
       - name: Test `pontil`
         working-directory: packages/pontil
         run: |
+          sleep 15
+          gleam deps download
+          gleam test --target javascript --runtime node
+
+      - name: Test `pontil_artifact`
+        working-directory: packages/pontil_artifact
+        run: |
+          sleep 15
           gleam deps download
           gleam test --target javascript --runtime node
 
       - name: Test `pontil_context`
         working-directory: packages/pontil_context
         run: |
+          sleep 15
           gleam deps download
           gleam test --target javascript --runtime node

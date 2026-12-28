@@ -6,6 +6,7 @@ lockfile = true
 
 [monorepo.path_aliases]
 pontil = "packages/pontil"
+artifact = "packages/pontil_artifact"
 build = "packages/pontil_build"
 context = "packages/pontil_context"
 core = "packages/pontil_core"
@@ -13,7 +14,7 @@ platform = "packages/pontil_platform"
 summary = "packages/pontil_summary"
 
 [settings]
-locked = true
+# locked = true
 lockfile = true
 
 [tools]
