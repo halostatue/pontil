@@ -64,15 +64,11 @@ jobs:
           gleam-version: ${{ matrix.gleam }}
           rebar3-version: "3"
 
-      - uses: extractions/setup-just@53165ef7e734c5c07cb06b3c8e7b647c5aa16db3 # v4
-
       - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           key: builds@gleam-${{ steps.beam.outputs.gleam-version }}-otp-${{ steps.beam.outputs.otp-version }}-hash-${{ hashFiles('**/manifest.toml') }}
           path: |
             **/build
-
-      - run: just dev-check
 
       - name: Deps pontil_platform
         run: gleam deps download
@@ -211,16 +207,11 @@ jobs:
         with:
           bun-version: ${{ matrix.bun }}
 
-      - uses: extractions/setup-just@53165ef7e734c5c07cb06b3c8e7b647c5aa16db3 # v4
-
       - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           key: builds@gleam-${{ steps.beam.outputs.gleam-version }}-otp-${{ steps.beam.outputs.otp-version }}-bun-${{ steps.bun.outputs.bun-version }}-hash-${{ hashFiles('**/manifest.toml') }}
           path: |
             **/build
-
-      - run: just dev-check
-      - run: just dev-start
 
       - name: Deps pontil_platform
         run: gleam deps download
@@ -308,16 +299,11 @@ jobs:
         with:
           deno-version: ${{ matrix.deno }}
 
-      - uses: extractions/setup-just@53165ef7e734c5c07cb06b3c8e7b647c5aa16db3 # v4
-
       - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           key: builds@gleam-${{ steps.beam.outputs.gleam-version }}-otp-${{ steps.beam.outputs.otp-version }}-deno-${{ steps.deno.outputs.deno-version }}-hash-${{ hashFiles('**/manifest.toml') }}
           path: |
             **/build
-
-      - run: just dev-check
-      - run: just dev-start
 
       - name: Deps pontil_platform
         run: gleam deps download
@@ -403,16 +389,11 @@ jobs:
         with:
           node-version: ${{ matrix.node }}
 
-      - uses: extractions/setup-just@53165ef7e734c5c07cb06b3c8e7b647c5aa16db3 # v4
-
       - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           key: builds@gleam-${{ steps.beam.outputs.gleam-version }}-otp-${{ steps.beam.outputs.otp-version }}-node-${{ steps.node.outputs.node-version }}-hash-${{ hashFiles('**/manifest.toml') }}
           path: |
             **/build
-
-      - run: just dev-check
-      - run: just dev-start
 
       - name: Deps pontil_platform
         run: gleam deps download
