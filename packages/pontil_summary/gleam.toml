@@ -43,6 +43,9 @@ gleeunit = ">= 1.0.0 and < 2.0.0"
 glinter = ">= 2.15.0 and < 3.0.0"
 argv = ">= 1.0.2 and < 2.0.0"
 
+[javascript]
+source_maps = true
+
 [javascript.deno]
 allow_env = true
 allow_read = ["gleam.toml", "test"]
