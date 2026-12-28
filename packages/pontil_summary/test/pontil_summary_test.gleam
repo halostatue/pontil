@@ -336,8 +336,6 @@ pub fn append_errors_without_env_var_test() {
     == summary.append([Raw("x")])
 }
 
-// --- to_markdown ---
-
 pub fn markdown_raw_test() {
   assert "hello" == summary.to_markdown([Raw("hello")])
 }
@@ -439,8 +437,6 @@ pub fn markdown_builder_test() {
     |> summary.to_markdown()
 }
 
-// --- to_unicode ---
-
 pub fn unicode_raw_test() {
   assert "hello" == summary.to_unicode([Raw("hello")])
 }
@@ -531,8 +527,6 @@ pub fn unicode_builder_test() {
     |> summary.h2("Sub")
     |> summary.to_unicode()
 }
-
-// --- to_ansi ---
 
 pub fn ansi_raw_test() {
   assert "hello" == summary.to_ansi([Raw("hello")])

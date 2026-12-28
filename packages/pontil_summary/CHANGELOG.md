@@ -1,5 +1,9 @@
 # `pontil_summary` Changelog
 
+## 2.0.0 / 2026-12-31
+
+- Upgraded to `pontil_core` 3.0.0.
+
 ## 1.1.0 / 2026-05-11
 
 - Function Portability: All public functions are annotated as either

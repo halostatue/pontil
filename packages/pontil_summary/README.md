@@ -1,4 +1,4 @@
-# Pontil/summary
+# `pontil/summary`
 
 [![Hex.pm][shield-hex]][hexpm] [![Hex Docs][shield-docs]][docs]
 [![Apache 2.0][shield-licence]][licence] ![JavaScript Compatible][shield-js]
@@ -39,11 +39,11 @@ For `pontil/summary`, only `summary.append`, `summary.overwrite`, and
 
 Pontil summary follows [Semantic Versioning 2.0][semver].
 
-[docs]: https://hexdocs.pm/pontil_summary
+[docs]: https://pontil-summary.hexdocs.pm
 [gha-toolkit]: https://github.com/actions/toolkit
 [hexpm]: https://hex.pm/package/pontil_summary
 [licence]: https://github.com/halostatue/pontil/blob/main/LICENCE.md
-[pontil]: https://hexdocs.pm/pontil
+[pontil]: https://pontil.hexdocs.pm
 [semver]: https://semver.org/
 [shield-docs]: https://img.shields.io/badge/hex-docs-lightgreen.svg?style=for-the-badge "Hex Docs"
 [shield-erlang]: https://img.shields.io/badge/target-erlang-f3e155?style=for-the-badge "Erlang Compatible"
