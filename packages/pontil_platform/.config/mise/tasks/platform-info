@@ -1,0 +1,35 @@
+#!/usr/bin/env bash
+#MISE description="Demonstrate pontil_platform info"
+#USAGE arg "[target]" default="all"
+set -euo pipefail
+
+run_target() {
+  local label="$1" target="$2" runtime="${3:-}"
+  printf "==================\n%s Platform Info\n==================\n\n" "$label"
+  if [ -n "$runtime" ]; then
+    gleam run -m platform_info --target "$target" --runtime "$runtime"
+  else
+    gleam run -m platform_info --target "$target"
+  fi
+  echo
+}
+
+case "${usage_target}" in
+all)
+  run_target "BEAM" erlang
+  run_target "node" javascript node
+  run_target "bun" javascript bun
+  run_target "deno" javascript deno
+  ;;
+erlang | beam)
+  run_target "BEAM" erlang
+  ;;
+node | bun | deno)
+  run_target "${usage_target}" javascript "${usage_target}"
+  ;;
+*)
+  echo "Unknown target: ${usage_target}"
+  echo "Valid targets: all, erlang, beam, node, bun, deno"
+  exit 1
+  ;;
+esac

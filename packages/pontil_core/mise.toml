@@ -1,0 +1,29 @@
+[tasks.test]
+extends = "gleam:test:dual"
+
+[tasks.build]
+extends = "gleam:build:dual"
+
+[tasks."build:warning"]
+extends = "gleam:build:warning:dual"
+
+[tasks.lint]
+extends = "gleam:lint"
+
+[tasks.docs]
+extends = "gleam:docs"
+
+[tasks."docs:open"]
+extends = "gleam:docs:open"
+
+[tasks.clean]
+extends = "gleam:clean"
+
+[tasks.format]
+extends = "gleam:format"
+
+[tasks."format:check"]
+extends = "gleam:format:check"
+
+[tasks.deps]
+extends = "gleam:deps"

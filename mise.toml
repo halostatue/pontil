@@ -1,0 +1,125 @@
+monorepo_root = true
+
+[monorepo]
+config_roots = ["packages/*"]
+lockfile = true
+
+[monorepo.path_aliases]
+pontil = "packages/pontil"
+build = "packages/pontil_build"
+context = "packages/pontil_context"
+core = "packages/pontil_core"
+platform = "packages/pontil_platform"
+summary = "packages/pontil_summary"
+
+[settings]
+locked = true
+lockfile = true
+
+[tools]
+deno = "2"
+erlang = "29"
+gleam = "1.19"
+node = "24"
+nu = "0.117.0"
+rebar = "3.28"
+
+# Package task templates. Single-target packages use the target from their
+# gleam.toml; dual-target packages extend the `:dual` variants.
+
+[task_templates."gleam:test"]
+description = "Run tests"
+run = "gleam test"
+
+[task_templates."gleam:test:dual"]
+description = "Run tests with both targets"
+run = ["gleam test --target erlang", "gleam test --target javascript"]
+
+[task_templates."gleam:build"]
+description = "Build"
+run = "gleam build"
+
+[task_templates."gleam:build:dual"]
+description = "Build with both targets"
+run = ["gleam build --target erlang", "gleam build --target javascript"]
+
+[task_templates."gleam:build:warning"]
+description = "Build with warnings as errors"
+run = "gleam build --warnings-as-errors"
+
+[task_templates."gleam:build:warning:dual"]
+description = "Build with warnings as errors on both targets"
+run = [
+  "gleam build --target erlang --warnings-as-errors",
+  "gleam build --target javascript --warnings-as-errors",
+]
+
+[task_templates."gleam:lint"]
+description = "Lint"
+run = "gleam run -m glinter"
+
+[task_templates."gleam:docs"]
+description = "Build docs"
+run = "gleam docs build"
+
+[task_templates."gleam:docs:open"]
+description = "Open docs in the browser"
+depends = [":docs"]
+run = "open build/dev/docs/{{ config_root | basename }}/index.html"
+
+[task_templates."gleam:clean"]
+description = "Clean all build artifacts"
+run = "rm -rf build"
+
+[task_templates."gleam:format"]
+description = "Format sources and Markdown"
+run = ["gleam format", "rumdl fmt"]
+
+[task_templates."gleam:format:check"]
+description = "Check formatting"
+run = ["gleam format --check src test", "rumdl check"]
+
+[task_templates."gleam:deps"]
+description = "Work with deps"
+usage = 'arg "[args]" var=#true default="download"'
+run = "gleam deps ${usage_args}"
+
+# Monorepo-wide tasks
+
+[tasks.test]
+description = "Run tests for all packages"
+depends = ["//packages/...:test"]
+
+[tasks.build]
+description = "Build all packages"
+depends = ["//packages/...:build"]
+
+[tasks."build:warning"]
+description = "Build all packages with warnings as errors"
+depends = ["//packages/...:build:warning"]
+
+[tasks.lint]
+description = "Lint check all packages"
+depends = ["//packages/...:lint"]
+
+[tasks.clean]
+description = "Clean packages"
+depends = ["//packages/...:clean"]
+
+[tasks.docs]
+description = "Build documentation for all packages"
+depends = ["clean"]
+run = "mise run --skip-tools '//packages/...:docs'"
+
+[tasks.format]
+description = "Format all packages"
+depends = ["//packages/...:format"]
+
+[tasks."format:check"]
+description = "Check formatting for all packages"
+depends = ["//packages/...:format:check"]
+
+[tasks.deps]
+description = "Work with deps on all packages"
+usage = 'arg "[args]" var=#true default="download"'
+run = "mise run --jobs 1 --skip-tools '//packages/...:deps' ${usage_args}"
