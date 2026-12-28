@@ -66,8 +66,8 @@ jobs:
       - name: Check dependency drift
         run: mise run //:deps:drift
 
-      # - name: Check release tag triggers
-      #   run: mise run //:release:tags --check
+      - name: Check release tag triggers
+        run: mise run //:release:tags --check
 
       - name: Check workflow test steps
         run: mise run //:gleam:sync --check
