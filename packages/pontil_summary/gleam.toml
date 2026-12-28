@@ -1,14 +1,15 @@
 name = "pontil_summary"
-version = "1.1.0"
+version = "2.0.0"
 description = "Job summary builder for GitHub Actions"
 licences = ["Apache-2.0"]
 gleam = ">= 1.14.0"
+internal_modules = ["pontil/summary/internal", "pontil/summary/internal/*"]
 
 [repository]
 type = "github"
 user = "halostatue"
 repo = "pontil"
-path = "pontil_summary"
+path = "packages/pontil_summary"
 tag_prefix = "pontil_summary-"
 
 [[documentation.pages]]
@@ -42,6 +43,10 @@ pontil_core = { path = "../pontil_core" }
 gleeunit = ">= 1.0.0 and < 2.0.0"
 glinter = ">= 2.15.0 and < 3.0.0"
 argv = ">= 1.0.2 and < 2.0.0"
+glance = ">= 7.0.0 and < 8.0.0"
+
+[tools.glinter.rules]
+unused_exports = "off"
 
 [javascript]
 source_maps = true
@@ -50,6 +55,3 @@ source_maps = true
 allow_env = true
 allow_read = ["gleam.toml", "test"]
 allow_write = ["test/_temp"]
-
-[tools.glinter.rules]
-unused_exports = "off"
