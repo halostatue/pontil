@@ -86,7 +86,7 @@ const env_vars = [
   "GITHUB_SERVER_URL", "GITHUB_WORKSPACE",
 ]
 
-/// Unsets every environment variable that the package reads. Call it first in every test.
+/// Clears every environment variable that the package reads. Call it first in every test.
 pub fn clean_environment() -> Nil {
   unset_all(env_vars)
 }

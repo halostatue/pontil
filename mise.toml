@@ -14,7 +14,7 @@ platform = "packages/pontil_platform"
 summary = "packages/pontil_summary"
 
 [settings]
-# locked = true
+locked = true
 lockfile = true
 
 [tools]
