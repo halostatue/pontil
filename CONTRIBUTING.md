@@ -1,6 +1,6 @@
 # Contributing
 
-Contribution to pontil projects is encouraged: bug reports, discussions,
+Contribution to pontil packages is encouraged: bug reports, discussions,
 feature requests, or code contributions. New features should be proposed and
 discussed in an [issue][issues].
 
@@ -44,12 +44,13 @@ developer can attest to the [Developer Certificate of Origin][dco] for each
 pull request (see [LICENCE](LICENCE.md)).
 
 Any contribution (bug, feature request, or pull request) that uses undeclared
-AI output will be rejected.
+AI output will be rejected. For more details, see the
+[AI Policy](AI_POLICY.md).
 
 ## Commit Conventions
 
-Pontil projects have adopted a variation of the Conventional Commits format
-for commit messages. The following types are permitted:
+Pontil has adopted a variation of the Conventional Commits format for commit
+messages. The following types are permitted:
 
 | Type    | Purpose                                               |
 | ------- | ----------------------------------------------------- |
@@ -82,6 +83,72 @@ required metadata trailers are:
 - `Related to`: If a change does not fix an issue, those issue references
   should be included in this trailer.
 
+## Tools and Tasks
+
+The `pontil` project uses `mise` (`mise.toml`) for development dependency
+installation and development [tasks][mise-tasks]. See the current tool list
+with `mise ls --local`. Use the tools in the project with `mise install`.
+
+There are task templates in `mise.toml` that are used in package-specific
+`mise.toml` configurations providing both the project and each package with
+the following tasks:
+
+- `:build` (`:build:strict`): build the package (with warnings as errors); if
+  a package targets both Erlang and JavaScript, _both_ targets will be built.
+  At the root, this is same as `//packages/...:build`
+  (`//packages/...:build:strict`).
+
+- `:clean`: clean all build products. At the root, this is the same as
+  `//packages/...:clean`.
+
+- `:cover`: report line coverage for packages; JavaScript (Node) coverage
+  reporting is preferred over Erlang reporting for dual target packages. At
+  the root, this is the same as `//packages/...:cover`. In package
+  configurations, this is always defined as depending on the associated
+  `:cover:javascript` or `:cover:erlang`.
+
+  - `:cover:javascript` and `:cover:erlang` run the coverage analysis for the
+    specific build. At the root, this is the same as
+    `//packages/...:cover:javascript` and `//packages/...:cover:erlang`.
+
+- `:deps`: work with dependencies. When working across multiple packages, this
+  may trigger Hex.pm rate limiting. At the root, this is the same as
+  `//packages/...:deps`.
+
+- `:docs`: build documentation; within packages, `:docs:open` will open the
+  built documentation in a browser. At the root, this is the same as
+  `//packages/...:docs`.
+
+- `:format`: format the code and markdown. At the root, this is the same as
+  `//packages/...:format`.
+
+- `:format:check`: check formatting. At the root, this is the same as
+  `//packages/...:format:check`.
+
+- `:lint`: check lint with `glinter`. At the root, this is the same as
+  `//packages/...:lint`.
+
+- `:test`: run package tests; if a package targets both Erlang and JavaScript,
+  tests against _both_ targets will be run. At the root, this is the same as
+  `//packages/...:test`.
+
+When the above tasks are run with `//:{task}`, it will be run for _all_
+packages. If run with `//packages/{package}/:{task}`, or `:{task}` is run
+inside `packages/{package}`, the local task will be run.
+
+The following task is present _only_ for the project as a whole:
+
+- `//:vale`: lint prose with Vale
+
+The following task is present _only_ for `packages/pontil_platform`:
+
+- `//packages/pontil_platform:platform-info`: show platform info
+
+## Git Hooks
+
+The pontil project uses [`hk`][hk] for Git hooks, defined in `hk.pkl` and
+enabled with `hk install --mise`.
+
 ## Contributors
 
 Austin Ziegler created pontil.
@@ -92,8 +159,10 @@ Austin Ziegler created pontil.
 [credo]: https://github.com/rrrene/credo
 [dco]: licences/dco.txt
 [gleeunit]: https://gleeunit.hexdocs.pm
-[issues]: https://github.com/halostatue/pontil/issues
 [glinter]: https://glinter.hexdocs.pm
+[issues]: https://github.com/halostatue/pontil/issues
+[mise-tasks]: https://mise.jdx.dev/tasks/
 [tpope-qcm]: https://tbaggery.com/2008/04/19/a-note-about-git-commit-messages.html
 [trailers1]: https://git-scm.com/docs/git-interpret-trailers
 [trailers2]: https://git-scm.com/docs/git-commit#Documentation/git-commit.txt---trailerlttokengtltvaluegt
+[hk]: https://hk.jdx.dev
